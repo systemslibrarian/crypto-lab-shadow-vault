@@ -312,7 +312,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // into a named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // Playwright installs init scripts in later sandboxed Challenge frames too.
+    // Only the top-level lab owns this preference; opaque runner frames have no
+    // localStorage and must remain free of test-induced page errors.
+    if (window === window.top) localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -366,8 +371,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // ── Every shipped default ───────────────────────────────────────────────
   await expect(page.locator('#tab-encrypt')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#tab-decrypt')).toHaveAttribute('aria-selected', 'false');
+  await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'false');
   await expect(page.locator('#panel-encrypt')).toBeVisible();
   await expect(page.locator('#panel-decrypt')).toBeHidden();
+  await expect(page.locator('#panel-challenge')).toBeHidden();
+  await expect(page.locator('#lecture-reading')).toBeVisible();
+  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
   await expect(page.locator('input[name="container-size"][value="8192"]')).toBeChecked();
   await expect(page.locator('#btn-toggle-params')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#params-panel')).toBeHidden();
@@ -896,7 +905,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('weak passphrase — the strength meter and its wording');
 
   await page.fill('#real-passphrase', REAL_PASS);
-  await expect(page.locator('#real-strength-label')).toContainText('bits');
+  await expect(page.locator('#real-strength-label')).toContainText('Character-mix heuristic');
 
   // ── Identical passphrases — the deniability alert ───────────────────────
   await page.fill('#decoy-passphrase', REAL_PASS);
@@ -1042,7 +1051,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#drop-zone')).toHaveAccessibleName(
     `${loadedFileName} — activate to choose another vault file`,
   );
-  await page.selectOption('#decrypt-param-memory', '16');
+  await page.fill('#decrypt-param-memory', '16');
 
   // ── The wrong passphrase: the deliberately uniform failure verdict ──────
   await page.fill('#decrypt-passphrase', 'wrong-passphrase-on-purpose');
@@ -1059,4 +1068,25 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#decrypt-result')).toBeVisible({ timeout: 180_000 });
   await expect(page.locator('#decrypted-message')).toHaveText(REAL_MSG);
   await scanAt('vault opened — the real message and the redacted offset bar');
+
+  // ── The Python Challenge: a completed result and a fail-closed error ────
+  await page.click('#tab-challenge');
+  await expect(page.locator('#panel-challenge')).toBeVisible();
+  await expect(page.locator('#challenge h2')).toHaveText('Challenge');
+  await expect(page.locator('#lecture-reading')).toBeVisible();
+  await scanAt('Challenge tab — Python editor ready and Further reading still visible');
+
+  await page.selectOption('#student-exercise', 'leaky-length');
+  await page.fill('#student-code', 'def adversary(oracle) -> int:\n    sample = oracle.container()\n    return 1 if len(sample["data"]) > sample["fixed_size"] else 0\n');
+  await page.fill('#student-trials', '10');
+  await page.click('#student-run');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 180_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge complete — exact length-marker distinguisher');
+
+  await page.fill('#student-code', 'def adversary(oracle) -> int:\n    return 2\n');
+  await page.click('#student-run');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+  await expect(page.locator('#student-state')).toContainText('must return the number 0 or 1');
+  await scanAt('Challenge error — wrong return type identified and contained');
 }

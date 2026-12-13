@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Shadow Vault is a browser demonstration of deniable encryption that combines Argon2id key derivation, ChaCha20-Poly1305 AEAD encryption, and SHA-256 domain separation in a fixed-size random container. It demonstrates two independently encrypted slots in the same blob. A format-aware reader knows two slots are written and can classify a disclosed passphrase as the configured real or decoy role by authenticating the public role/counter candidates. This requires no knowledge of the other passphrase, but does not recover the unopened plaintext or establish the meaning or importance of either message. It provides no role privacy; hiding labels in the UI does not change this. The cryptographic core is symmetric encryption with password-based key derivation, executed in Rust/WASM through a Web Worker. It is not asymmetric, threshold, or zero-knowledge cryptography, and it is not positioned as production deniable storage.
+Shadow Vault is a browser demonstration of deniable encryption that combines Argon2id key derivation, ChaCha20-Poly1305 AEAD encryption, and SHA-256 domain separation in a fixed-size random container. It demonstrates two independently encrypted slots in the same blob. Its Challenge lets students write a Python distinguisher against an honest fixed-size byte game and a deliberately leaky length-marker variant. A format-aware reader knows two slots are written and can classify a disclosed passphrase as the configured real or decoy role by authenticating the public role/counter candidates. This requires no knowledge of the other passphrase, but does not recover the unopened plaintext or establish the meaning or importance of either message. It provides no role privacy; hiding labels in the UI does not change this. The cryptographic core is symmetric encryption with password-based key derivation, executed in Rust/WASM through a Web Worker. It is not asymmetric, threshold, or zero-knowledge cryptography, and it is not positioned as production deniable storage.
 
 ## When to Use It
 
@@ -23,6 +23,7 @@ Several exhibits demonstrate the mechanics and their limits:
 2. **Coercion-scenario walkthrough** — after creating a vault, one click re-decrypts the same container with the decoy passphrase (the plausible message an adversary can force out) and then the real passphrase, side by side, through the real Rust/WASM open path — showing that the disclosed password authenticates its decoy role while the second opening uses a separately supplied real password. It does not establish deniability against a format-aware adversary.
 3. **Measured Argon2id cost** — the Worker times a dedicated single Argon2id role/counter derivation. One warm-up is excluded; the median of three samples is reported. It includes salt hashing and material zeroization, but excludes container/RNG/AEAD/collision retry work and main-thread queue time. The cost display is a hypothetical single-machine keyspace model, not measured attacker throughput or a deniability guarantee; shared precomputation remains a separate limitation. Invalid, incomplete or wrong-parameter samples produce “measurement unavailable” and no cost claim.
 4. **Deliberate redaction** — the decrypt view shows the recovered slot offset as a filled bar with the number withheld, and returns an identical failure message for wrong passphrases and errors alike, as a presentation choice. The bar intentionally reveals approximate position, and an offline reader can authenticate a disclosed password's configured role regardless of UI redaction.
+5. **Challenge** — students implement `def adversary(oracle) -> int:` in Python. The honest exercise gives only fixed-size copied bytes from random filler or a fresh real Rust/WASM container; the leaky exercise appends one explicit payload-length byte outside the authenticated format. The panel reports run-scoped success, signed distinguishing advantage and Wilson intervals.
 
 ## What Can Go Wrong
 
@@ -49,6 +50,19 @@ npm install
 npm run dev
 ```
 
+## Build & Verify
+
+```bash
+npm test                    # Rust, TypeScript, Python-kit and Tier A mutation gates
+npm run test:browser        # production-build browser claims and Challenge checks
+npm run test:a11y           # production-build accessibility drive at desktop and 380px
+npm run build               # typecheck and Vite production bundle
+```
+
+The current gates cover 81 Rust tests, 15 colocated TypeScript tests, 4 Python-kit tests, 40 production-browser tests, 2 production accessibility configurations, and 16 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
+
+The Challenge lazy-loads the exact shared runner release and Pyodide only on the first Run. `python/` contains the dependency-free take-home kit: `oracle.py`, `run_game.py`, starters, a worked solution, frozen cross-runtime adapter fixtures and tests. The browser remains authoritative for live Argon2id and ChaCha20-Poly1305 construction.
+
 ## Independent Role-Disclosure Check
 
 With Node >=24.7, run `node verification/disclosed-role.mjs`. The shipped WASM creates a 4096-byte container at 16384 KiB / 2 iterations / 1 lane; Node's independent crypto implementation then receives only the container and one password and tests public role/counter candidates. The decoy-only attack, a bounded three-candidate dictionary recovering only the decoy, a separately supplied real-password control and a wrong-password negative control are asserted. The bounded dictionary is a counterexample to automatic two-message recovery, not an entropy or exhaustive password-search claim. Unsupported Node versions fail explicitly rather than pretending the check passed. This is artifact behavior evidence, not source-to-binary provenance or a timing/security audit. Browser regression coverage exercises the actual coercion flow at desktop, 380px and 320px and keeps the role limit visible.
@@ -60,6 +74,14 @@ With Node >=24.7, run `node verification/disclosed-role.mjs`. The shipped WASM c
 - [crypto-lab-phantom-vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/) — Argon2id + HMAC-DRBG stateless password generation, a sibling vault demo.
 - [crypto-lab-corrupted-oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/) — ChaCha20-DRBG and the Dual_EC backdoor demonstration.
 - [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — authenticated public-key encryption (ECIES, RSA-OAEP, AES-256-GCM).
+
+## Primary Sources
+
+- **Encrypt exhibit and Challenge.** Adam Skillen and Mohammad Mannan, “On Implementing Deniable Storage Encryption for Mobile Devices,” Network and Distributed System Security Symposium, 2013. [Official source (no DOI)](https://spectrum.library.concordia.ca/id/eprint/975074/)
+- **Decrypt exhibit and Challenge.** Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” *Proceedings on Privacy Enhancing Technologies*, 2017(3), 2017, pp. 179–197. [doi:10.1515/popets-2017-0035](https://doi.org/10.1515/popets-2017-0035)
+- **Decrypt exhibit and Challenge.** Chen Chen, Xiao Liang, Bogdan Carbunar and Radu Sion, “SoK: Plausibly Deniable Storage,” *Proceedings on Privacy Enhancing Technologies*, 2022(2), 2022, pp. 132–151. [doi:10.2478/popets-2022-0039](https://doi.org/10.2478/popets-2022-0039)
+- **Encrypt exhibit and Challenge.** A. Biryukov, D. Dinu, D. Khovratovich and S. Josefsson, “Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications,” RFC 9106, 2021. [doi:10.17487/rfc9106](https://doi.org/10.17487/rfc9106)
+- **Encrypt exhibit and Challenge.** Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439)
 
 ## Documentation
 

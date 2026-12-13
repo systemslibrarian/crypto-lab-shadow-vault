@@ -135,7 +135,7 @@ No critical findings.
 
 **File:** [index.html](index.html) — CSP meta tag  
 **Description:** `style-src 'self' 'unsafe-inline'` allows inline styles. This is required by Vite/Tailwind's build pipeline and runtime style injection.  
-**Severity justification:** INFO. `unsafe-inline` for styles is standard for Tailwind-based applications. It does not affect `script-src` which is correctly restricted to `'self' 'wasm-unsafe-eval'`.
+**Severity justification:** INFO. `unsafe-inline` for styles is standard for Tailwind-based applications. The later Python Challenge also requires an inline bootstrap inside its sandboxed same-origin iframe; `script-src` therefore permits `unsafe-inline`, `blob:` and `wasm-unsafe-eval`, while `worker-src` permits same-origin and blob workers and `frame-src` permits the same-origin sandbox. Browser tests pin these allowances, reject broader network sources and confirm that `unsafe-eval` is absent.
 
 ---
 
@@ -173,7 +173,7 @@ The following security properties were verified correct in the code — no fix n
 
 15. **Failure indistinguishability at UI level.** All error paths in decrypt show "No message found for this passphrase." — no `console.error()` leak. Verified in `decrypt.ts` catch block.
 
-16. **CSP is restrictive.** `default-src 'none'`; `script-src 'self' 'wasm-unsafe-eval'`; `worker-src 'self'`; `form-action 'none'`; `frame-ancestors 'none'`. No `eval()`, no dynamic script loading, no external scripts.
+16. **CSP is restrictive.** `default-src 'none'`; scripts are limited to same-origin assets, the sandbox bootstrap, WebAssembly and blob URLs used by the Python runner; workers are limited to same-origin and blob URLs; frames are same-origin only; `form-action 'none'`; `frame-ancestors 'none'`. There is no `unsafe-eval`, runtime CDN or external script.
 
 17. **Web Storage is limited to theme preference.** `localStorage` stores only the `dark`/`light` theme choice; no passphrases, messages, containers, keys, or other cryptographic material are persisted. `sessionStorage` is not used.
 

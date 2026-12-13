@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "wasm": "python3 scripts/reproduce-wasm.py && node scripts/copy-wasm.mjs",
-    "test": "cd crate && cargo test --release",
+    "test": "npm run test:rust && npm run test:unit && npm run test:python && npm run test:student-mutations",
+    "test:rust": "cd crate && cargo test --release",
+    "test:unit": "vitest run",
+    "test:python": "python3 -m unittest discover -s python/tests -v",
+    "test:student-mutations": "node mutations/check-student-challenge.mjs",
     "test:browser": "npx playwright test",
     "test:a11y": "playwright test --config=playwright.a11y.config.ts",
     "test:all": "npm run test && npm run test:browser",
     "dev": "vite",
-    "build": "npm run test:publish-request && tsc && vite build",
+    "build": "npm run test:publish-request && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-shadow-vault --ref main",
@@ -21,16 +25,19 @@
     "@playwright/test": "^1.65.2",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "26.6.11",
     "autoprefixer": "^10.7.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.3",
     "typescript": "~7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "5.1.0"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "playwright": "^1.65.2"
   }
 }

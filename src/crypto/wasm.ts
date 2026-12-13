@@ -13,6 +13,7 @@ import { VALID_CONTAINER_SIZES } from '../types/vault.js';
 let worker: Worker | null = null;
 let workerReady = false;
 let nextRequestId = 0;
+let initialization: Promise<SelfTestResult> | null = null;
 const pendingRequests = new Map<number, {
   resolve: (value: unknown) => void;
   reject: (err: Error) => void;
@@ -28,7 +29,8 @@ interface SelfTestResult {
  * Returns the self-test result (RFC 8439 test vectors verified in WASM).
  */
 export function initCrypto(): Promise<SelfTestResult> {
-  return new Promise((resolve, reject) => {
+  if (initialization) return initialization;
+  initialization = new Promise((resolve, reject) => {
     try {
       const w = new Worker(
         `${import.meta.env.BASE_URL}vault.worker.js`,
@@ -60,6 +62,7 @@ export function initCrypto(): Promise<SelfTestResult> {
       reject(new Error(`Cannot create crypto worker: ${err instanceof Error ? err.message : String(err)}`));
     }
   });
+  return initialization;
 }
 
 function handleWorkerMessage(e: MessageEvent): void {
@@ -158,7 +161,9 @@ export async function openContainer(
  * Pure arithmetic — no WASM needed.
  */
 export function getMaxMessageLength(containerSize: number): number {
-  return Math.floor(containerSize / 3) - 20; // 16 for poly1305 tag, 4 for length prefix
+  // The Poly1305 tag is outside the plaintext slot. Only the four-byte length
+  // prefix reduces message capacity, matching the Rust core and SPEC.md.
+  return Math.floor(containerSize / 3) - 4;
 }
 
 /**

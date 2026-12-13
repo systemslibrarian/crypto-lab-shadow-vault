@@ -18,7 +18,7 @@ export function initDecrypt(): void {
   const btnCopy = document.getElementById('btn-copy')!;
   const btnClear = document.getElementById('btn-clear-message')!;
   const offsetBar = document.getElementById('decrypt-offset-bar')!;
-  const memoryInput = document.getElementById('decrypt-param-memory') as HTMLSelectElement;
+  const memoryInput = document.getElementById('decrypt-param-memory') as HTMLInputElement;
   const iterationsInput = document.getElementById('decrypt-param-iterations') as HTMLSelectElement;
   const parallelismInput = document.getElementById('decrypt-param-parallelism') as HTMLSelectElement;
   const dropZoneText = dropZone.querySelector('p')!;
@@ -130,8 +130,8 @@ export function initDecrypt(): void {
   });
 
   passInput.addEventListener('input', invalidateAttempt);
-  for (const select of [memoryInput, iterationsInput, parallelismInput]) {
-    select.addEventListener('change', invalidateAttempt);
+  for (const control of [memoryInput, iterationsInput, parallelismInput]) {
+    control.addEventListener('change', invalidateAttempt);
   }
 
   function addStep(text: string): HTMLElement {
@@ -224,10 +224,6 @@ export function initDecrypt(): void {
     await navigator.clipboard.writeText(text);
     btnCopy.textContent = 'COPIED';
     setTimeout(() => { btnCopy.textContent = 'COPY'; }, 1500);
-    // Clear clipboard after 30 seconds to limit exposure
-    setTimeout(() => {
-      navigator.clipboard.writeText('').catch(() => { /* ignore */ });
-    }, 30_000);
   });
 
   btnClear.addEventListener('click', clearDecryptedMessage);

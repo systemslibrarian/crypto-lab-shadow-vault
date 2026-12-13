@@ -22,6 +22,27 @@
   --vault-text-muted: #e0d8cc;
   --vault-danger: #ff9999;
   --vault-success: #66cc77;
+  --accent: #f28b82;
+  --accent-hover: #ffb0aa;
+  --accent-ink: #24110f;
+  --bg: var(--vault-bg);
+  --bg-raised: var(--vault-surface);
+  --surface: var(--vault-surface);
+  --surface-2: #303030;
+  --surface-3: #444444;
+  --border: var(--vault-border);
+  --border-strong: #aaa49a;
+  --text: var(--vault-text);
+  --text-dim: var(--vault-text-dim);
+  --text-muted: var(--vault-text-muted);
+  --warning: var(--vault-amber);
+  --warning-bg: #352d17;
+  --alarm: var(--vault-danger);
+  --alarm-bg: #3a1f1f;
+  --alarm-ink: #ffe3df;
+  --ok: var(--vault-success);
+  --ok-bg: #18321f;
+  --ok-ink: #d9ffe1;
 }
 
 :root[data-theme='light'] {
@@ -43,6 +64,27 @@
   --vault-text-muted: #5b5144;
   --vault-danger: #b33030;
   --vault-success: #2f7d4b;
+  --accent: var(--vault-crimson-text);
+  --accent-hover: #8f2828;
+  --accent-ink: #ffffff;
+  --bg: var(--vault-bg);
+  --bg-raised: var(--vault-surface);
+  --surface: var(--vault-surface);
+  --surface-2: #f1ede5;
+  --surface-3: #e6dfd3;
+  --border: var(--vault-border);
+  --border-strong: #665f54;
+  --text: var(--vault-text);
+  --text-dim: var(--vault-text-dim);
+  --text-muted: var(--vault-text-muted);
+  --warning: var(--vault-amber);
+  --warning-bg: #fff3c9;
+  --alarm: var(--vault-danger);
+  --alarm-bg: #ffe4e0;
+  --alarm-ink: #6f1717;
+  --ok: var(--vault-success);
+  --ok-bg: #dff4e5;
+  --ok-ink: #164d2b;
 }
 
 /* Paint the root element too — body alone leaves the root transparent, which
@@ -131,6 +173,38 @@ html { background-color: var(--vault-bg, #2a2a2a); }
 footer a {
   text-decoration: underline;
 }
+
+.challenge-callout {
+  margin: -0.5rem 0 1.25rem;
+  border: 1px solid var(--vault-crimson-text);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--vault-crimson) 12%, var(--vault-surface));
+}
+
+.challenge-callout a {
+  display: block;
+  padding: .8rem 1rem;
+  color: var(--vault-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#panel-challenge { min-width: 0; }
+#challenge { border: 1px solid var(--vault-border); border-radius: 10px; overflow: hidden; }
+
+.lecture-reading {
+  border: 1px solid var(--vault-border);
+  border-radius: 10px;
+  background: var(--vault-surface);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.lecture-reading h2 { margin: 0 0 .5rem; font-family: var(--font-display, Georgia, serif); font-size: 1.45rem; }
+.lecture-reading > p { margin: 0 0 1rem; color: var(--vault-text-dim); }
+.reading-list { display: grid; gap: 1rem; margin: 0; padding-left: 1.25rem; }
+.reading-list li { padding-left: .25rem; }
+.reading-list a { color: var(--vault-crimson-text); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.reading-refs { display: block; color: var(--vault-amber); font-weight: 700; }
+.reading-why { margin: .35rem 0 0; color: var(--vault-text-muted); font-size: .875rem; line-height: 1.55; }
 
 #theme-toggle {
   border-color: var(--vault-border);

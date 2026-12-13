@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; frame-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" />
     <script>
       // Dark is the only theme. Pin it before first paint, and overwrite any
       // 'light' a visitor stored back when the header carried a theme toggle.
@@ -164,6 +164,7 @@
             <p class="cl-hero-why-text">Two encrypted messages can share one container, but this format does not hide which configured role a disclosed passphrase opens. Explore confidentiality and the limits of deniability under coercion.</p>
           </aside>
         </header>
+        <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
         <div class="text-center mb-6 sm:mb-8">
           <button id="btn-how-it-works" type="button" class="text-vault-text-dim hover:text-vault-text text-sm border border-vault-border px-3 py-1.5 rounded transition-colors duration-300 min-h-[44px]" aria-label="How it works">
             HOW IT WORKS
@@ -174,12 +175,15 @@
       <p id="role-privacy-warning" class="text-sm text-vault-text bg-vault-surface border border-vault-border rounded-lg p-4 mb-6 leading-relaxed"><strong>Role privacy is not provided.</strong> A format-aware reader can classify a disclosed passphrase as real or decoy by trying the public role/counter domains and authenticating a slot. They do not need the other passphrase. This identifies the configured role, not the importance of its message, and does not recover the unopened plaintext. Hiding labels or equalizing derivation work in this UI does not prevent that offline test. Guessing an independently chosen passphrase opens its own slot, not both messages. Recovering the other password is a separate attack; correlated or reused passwords add risks.</p>
 
       <!-- Tabs -->
-      <nav class="flex gap-0 mb-6 border-b border-vault-border" role="tablist" aria-label="Vault operations">
+      <nav class="flex flex-wrap gap-0 mb-6 border-b border-vault-border" role="tablist" aria-label="Vault operations">
         <button id="tab-encrypt" type="button" class="tab-btn active px-6 py-3 text-sm font-semibold border-b-2 border-vault-crimson text-vault-text transition-colors duration-300 min-h-[44px]" role="tab" aria-selected="true" aria-controls="panel-encrypt">
           ENCRYPT
         </button>
         <button id="tab-decrypt" type="button" class="tab-btn px-6 py-3 text-sm font-semibold border-b-2 border-transparent text-vault-text-dim hover:text-vault-text transition-colors duration-300 min-h-[44px]" role="tab" aria-selected="false" aria-controls="panel-decrypt">
           DECRYPT
+        </button>
+        <button id="tab-challenge" type="button" class="tab-btn px-6 py-3 text-sm font-semibold border-b-2 border-transparent text-vault-text-dim hover:text-vault-text transition-colors duration-300 min-h-[44px]" role="tab" aria-selected="false" aria-controls="panel-challenge">
+          CHALLENGE
         </button>
       </nav>
 
@@ -199,7 +203,7 @@
               <div class="mb-3">
                 <div id="real-strength-bar" class="h-1 rounded bg-vault-bg overflow-hidden"><div class="h-full transition-all duration-300" style="width:0%"></div></div>
                 <p id="real-strength-label" class="text-xs mt-1 text-vault-text-muted" role="status" aria-live="polite">&nbsp;</p>
-                <p class="text-xs mt-1 text-vault-text-muted leading-relaxed">Bits of entropy estimate the number of guesses to break this passphrase: each bit doubles the work, so 80 bits is a million times harder than 60. Deniability holds only while <em>both</em> passphrases are too costly to guess.</p>
+                <p class="text-xs mt-1 text-vault-text-muted leading-relaxed">This character-mix heuristic cannot measure entropy or tell whether a phrase was randomly generated. Both passphrases need independent, unpredictable generation; a high score is not a security estimate.</p>
               </div>
               <label for="real-message" class="block text-xs text-vault-text-dim mb-1">Message</label>
               <textarea id="real-message" rows="4" class="w-full bg-vault-bg border border-vault-border rounded px-3 py-2.5 text-vault-text text-sm focus:border-vault-crimson focus:ring-1 focus:ring-vault-crimson outline-none transition-colors resize-none" placeholder="The message you want to protect"></textarea>
@@ -360,10 +364,8 @@
             <h3 class="text-xs text-vault-text-dim mb-2">CREATION PARAMETERS</h3>
             <p class="text-xs text-vault-text-muted mb-3">The headerless container does not store Argon2id settings. Select the values used when it was created; defaults are 64 MB, 3 iterations, parallelism 4.</p>
             <div class="grid md:grid-cols-3 gap-4">
-              <label class="text-xs text-vault-text-dim">Memory (MB)
-                <select id="decrypt-param-memory" class="block mt-1 w-full bg-vault-bg border border-vault-border rounded px-3 py-2.5 text-vault-text min-h-[44px]">
-                  <option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option>
-                </select>
+              <label class="text-xs text-vault-text-dim">Memory (MB; multiples of 16)
+                <input id="decrypt-param-memory" type="number" min="16" max="1024" step="16" value="64" class="block mt-1 w-full bg-vault-bg border border-vault-border rounded px-3 py-2.5 text-vault-text min-h-[44px]" />
               </label>
               <label class="text-xs text-vault-text-dim">Iterations
                 <select id="decrypt-param-iterations" class="block mt-1 w-full bg-vault-bg border border-vault-border rounded px-3 py-2.5 text-vault-text min-h-[44px]">
@@ -413,7 +415,10 @@
             <p class="text-xs text-vault-text-muted mt-2 leading-relaxed">The bar deliberately reveals the slot's approximate position to teach deterministic offsets. The exact byte number is not printed, but the bar width is presentation rather than a security boundary.</p>
           </div>
         </section>
+        <section id="panel-challenge" role="tabpanel" aria-labelledby="tab-challenge" class="hidden"></section>
       </main>
+
+      <section id="lecture-reading" class="lecture-reading mt-12" aria-labelledby="lecture-reading-title"></section>
 
       <!-- Footer -->
       <footer class="mt-12 pt-6 border-t border-vault-border text-center">

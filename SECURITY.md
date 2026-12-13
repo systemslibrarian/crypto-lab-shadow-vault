@@ -136,6 +136,7 @@ behavior or reproducible source-to-WASM provenance.
 
 - [ ] **Content Security Policy restricts all sources**
   - `default-src 'none'`; explicit allowlist for `script-src`, `worker-src`, `style-src`, `font-src`, `img-src`, `connect-src`
+  - The sandboxed Python runner uses an inline iframe bootstrap plus blob script/worker URLs; `frame-src` remains `'self'`, and `unsafe-eval` is not permitted
   - `style-src` and `font-src` are `'self'` only — no external origins (fonts are self-hosted)
   - `form-action 'none'`; `frame-ancestors 'none'`
   - File: [index.html](index.html) `<meta http-equiv="Content-Security-Policy">`

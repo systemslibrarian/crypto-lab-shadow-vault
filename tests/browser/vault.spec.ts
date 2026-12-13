@@ -107,7 +107,8 @@ test.describe('Encrypt Flow', () => {
 
     await page.click('#tab-decrypt');
     await page.locator('#decrypt-file').setInputFiles(path!);
-    for (const [name, value] of [['memory', '16'], ['iterations', '2'], ['parallelism', '1']]) {
+    await page.locator('#decrypt-param-memory').fill('16');
+    for (const [name, value] of [['iterations', '2'], ['parallelism', '1']]) {
       await page.locator('#decrypt-param-' + name).selectOption(value);
     }
     const pass = page.locator('#decrypt-passphrase');
@@ -224,8 +225,9 @@ test.describe('Security Cleanup', () => {
     });
 
     expect(csp).toContain("default-src 'none'");
-    expect(csp).toContain("script-src 'self'");
-    expect(csp).toContain("worker-src 'self'");
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:");
+    expect(csp).toContain("worker-src 'self' blob:");
+    expect(csp).toContain("frame-src 'self'");
     // style-src needs 'unsafe-inline' for Tailwind/Vite runtime style injection
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
     expect(csp).not.toContain("'unsafe-eval'");
@@ -234,6 +236,58 @@ test.describe('Security Cleanup', () => {
     expect(csp).toContain("font-src 'self'");
     expect(csp).not.toContain('googleapis');
     expect(csp).not.toContain('gstatic');
+  });
+
+  test('copy leaves the reader clipboard alone after the explicit copy', async ({ page }) => {
+    await page.clock.install();
+    await page.addInitScript(() => {
+      const writes: string[] = [];
+      Object.defineProperty(window, '__clipboardWrites', { value: writes });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (text: string) => { writes.push(text); } },
+      });
+    });
+    await page.goto('.');
+    await page.evaluate(() => {
+      document.getElementById('decrypted-message')!.textContent = 'reader-owned plaintext';
+      (document.getElementById('btn-copy') as HTMLButtonElement).click();
+    });
+    await page.clock.fastForward(31_000);
+    expect(await page.evaluate(() => (window as unknown as { __clipboardWrites: string[] }).__clipboardWrites)).toEqual([
+      'reader-owned plaintext',
+    ]);
+  });
+});
+
+test.describe('Literature accuracy boundaries', () => {
+  test('the native 4 KiB capacity accepts 1361 bytes and rejects 1362', async ({ page }) => {
+    await page.goto('.');
+    await page.check('input[name="container-size"][value="4096"]');
+    await page.fill('#real-passphrase', 'independent-real-passphrase');
+    await page.fill('#decoy-passphrase', 'independent-decoy-passphrase');
+    await page.fill('#decoy-message', 'cover');
+    await page.fill('#real-message', 'A'.repeat(1361));
+    await expect(page.locator('#encrypt-error')).toBeHidden();
+    await expect(page.locator('#btn-encrypt')).toBeEnabled();
+    await page.fill('#real-message', 'A'.repeat(1362));
+    await expect(page.locator('#encrypt-error')).toContainText('max 1361 bytes');
+    await expect(page.locator('#btn-encrypt')).toBeDisabled();
+  });
+
+  test('every accepted creation-memory step can be entered again when opening', async ({ page }) => {
+    await page.goto('.');
+    await page.click('#btn-toggle-params');
+    await page.locator('#param-memory').fill('48');
+    await page.locator('#param-memory').dispatchEvent('input');
+    await expect(page.locator('#param-display-mem')).toHaveText('48 MB');
+    await page.click('#tab-decrypt');
+    const memory = page.locator('#decrypt-param-memory');
+    await memory.fill('48');
+    await expect(memory).toHaveValue('48');
+    await expect(memory).toHaveAttribute('min', '16');
+    await expect(memory).toHaveAttribute('max', '1024');
+    await expect(memory).toHaveAttribute('step', '16');
   });
 });
 
@@ -260,13 +314,14 @@ test.describe('Tab Navigation', () => {
   });
 });
 
-test.describe('Passphrase Strength Estimator', () => {
+test.describe('Passphrase Character-Mix Heuristic', () => {
   test('weak passphrase shows warning', async ({ page }) => {
     await page.goto('.');
     await page.locator('#self-test-status').filter({ hasText: 'passed' }).waitFor({ timeout: 30_000 });
 
     await page.fill('#real-passphrase', 'abc');
     const label = page.locator('#real-strength-label');
+    await expect(label).toContainText('Character-mix heuristic');
     await expect(label).toContainText('Weak');
   });
 

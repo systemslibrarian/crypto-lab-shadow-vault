@@ -11,7 +11,7 @@ function zeroBytes(arr: Uint8Array): void {
   arr.fill(0);
 }
 
-// ─── Passphrase strength estimator ───────────────────────────────────────
+// ─── Passphrase character-mix heuristic ──────────────────────────────────
 
 interface StrengthResult {
   bits: number;
@@ -23,7 +23,8 @@ interface StrengthResult {
 function estimateStrength(passphrase: string): StrengthResult {
   if (!passphrase) return { bits: 0, label: '', color: '', percent: 0 };
 
-  // Estimate character-class entropy
+  // A visible teaching heuristic, not an entropy estimator. It cannot know
+  // whether a phrase was randomly generated or selected from a human pattern.
   let charsetSize = 0;
   if (/[a-z]/.test(passphrase)) charsetSize += 26;
   if (/[A-Z]/.test(passphrase)) charsetSize += 26;
@@ -69,7 +70,7 @@ function updateStrengthUI(passphrase: string, barId: string, labelId: string): v
   // WCAG-AA-contrast text color and names the level in words (never color alone).
   inner.style.width = `${result.percent}%`;
   inner.style.backgroundColor = result.color;
-  label.textContent = `~${result.bits} bits — ${result.label}`;
+  label.textContent = `Character-mix heuristic ${result.bits} — ${result.label}`;
 }
 
 let lastContainer: Uint8Array | null = null;

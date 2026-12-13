@@ -284,7 +284,7 @@ function open_container(container, passphrase, container_size, argon2_params):
     slot_size = container_size / 3
     safe_range = container_size - slot_size - 16
 
-    // Phase 1: Derive ALL key materials (constant-time Argon2id phase)
+    // Phase 1: Derive ALL key materials (fixed-count Argon2id phase)
     derivations = []
     for role in ["real", "decoy"]:
         for cc in 0..=MAX_COLLISION_COUNTER:
@@ -309,7 +309,7 @@ function open_container(container, passphrase, container_size, argon2_params):
 
 **Enumeration order:** `["real", "decoy"]` × `[0, 1, 2, 3, 4, 5, 6, 7]` = 16 derivations always.
 
-**Constant-time derivation:** ALL 16 Argon2id derivations are performed before any AEAD check. This eliminates timing side channels that could otherwise distinguish real vs. decoy roles or reveal the collision counter. AEAD checks are microseconds and do not contribute measurable timing variation.
+**Fixed valid-input derivation count:** ALL 16 Argon2id derivations are performed before any AEAD check. This prevents the number of KDF calls from directly identifying the role or collision counter for accepted inputs. It does not establish constant-time execution: invalid parameters return early, successful AEAD decoding can end the later check loop, and browser/WASM scheduling, memory behavior and AEAD work can vary.
 
 ---
 
@@ -336,8 +336,8 @@ AEAD decryption either fully succeeds or fully fails. There is no mode where par
 ### 8.3 Timing Properties
 
 - **All paths:** Always perform exactly 16 Argon2id derivations (2 roles × 8 collision counters). Key material derivation is the dominant cost; AEAD checks are microseconds.
-- **Constant time:** Success and failure paths have identical Argon2id timing. Neither the role (real vs. decoy) nor the collision counter is distinguishable from timing.
-- **UX tradeoff:** With recommended parameters (64 MB, 3 iterations), each open attempt takes ~24s (16 × ~1.5s). This is the cost of timing-safe decryption.
+- **Fixed KDF count for accepted inputs:** Success and failure paths perform the same 16 Argon2id derivations. No claim of equal total timing or timing indistinguishability is made.
+- **UX tradeoff:** With recommended parameters (64 MB, 3 iterations), each open attempt performs 16 expensive derivations before slot checks. Actual time depends on the browser and device.
 
 ---
 

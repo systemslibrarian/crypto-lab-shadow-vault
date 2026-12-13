@@ -36,16 +36,16 @@ This document defines the strict security invariants that MUST hold for all code
 
 ## INV-3: No Structural Markers
 
-**Statement:** A container MUST have no headers, magic bytes, version fields, length prefix, or any fixed byte pattern at any offset. The container MUST be statistically indistinguishable from CSPRNG output.
+**Statement:** A container MUST have no plaintext header, magic bytes or version field. Construction starts from full-length CSPRNG output and overwrites only the two authenticated slot ranges. These exact file-shape properties do not prove statistical or forensic indistinguishability from other random-looking files.
 
-**Why it matters:** Any fixed structure lets an adversary identify Shadow Vault files by scanning, which defeats plausible deniability. The container should look like random noise, a LUKS padding block, or any other random blob.
+**Why it matters:** A fixed plaintext marker would provide a direct scanner signature. Even without one, the accepted lengths, known two-slot format, public role domains, repeated writes and surrounding metadata remain observable boundaries.
 
 **How to test:**
 - Unit: `container_is_full_size`, `independent_containers_differ`
-- Statistical: Run chi-squared test on container bytes; entropy should be ~8.0 bits/byte
+- Diagnostic only: byte-frequency or entropy sampling may catch gross RNG/serialization failures, but cannot prove the storage-deniability game
 - Property: Two containers with the same inputs MUST differ (CSPRNG padding guarantees this)
 
-**Failure consequence:** File identification — adversary can scan for Shadow Vault containers.
+**Failure consequence:** A newly introduced fixed plaintext marker would make file identification easier; absence of such a marker is not a complete deniability result.
 
 ---
 
@@ -132,7 +132,7 @@ This document defines the strict security invariants that MUST hold for all code
 
 **Statement:** All random bytes (container fill, slot padding) MUST come from a CSPRNG (`getrandom` → `crypto.getRandomValues` in browser). Deterministic or low-entropy randomness MUST NOT be used.
 
-**Why it matters:** If padding is predictable, the container has identifiable patterns that break INV-3 (no structural markers). The container would no longer be indistinguishable from random.
+**Why it matters:** Predictable padding introduces byte patterns beyond the exact file shape in INV-3 and can create a direct classifier. This still does not make passing distribution diagnostics a proof of deniability.
 
 **How to test:**
 - Code audit: Verify all `getrandom::fill()` calls

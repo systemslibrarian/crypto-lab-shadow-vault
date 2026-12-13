@@ -14,11 +14,14 @@ import '@fontsource/playfair-display/400.css';
 import '@fontsource/playfair-display/600.css';
 import '@fontsource/playfair-display/700.css';
 import './style.css';
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import { initCrypto } from './crypto/wasm.js';
 import { initTabs } from './ui/tabs.js';
 import { initEncrypt } from './ui/encrypt.js';
 import { initDecrypt } from './ui/decrypt.js';
 import { initParams } from './ui/params.js';
+import { mountShadowChallenge } from './student-challenge.js';
+import { readingSectionMarkup } from './reading.js';
 
 // --- Theme toggle ---
 function initThemeToggle(): void {
@@ -157,6 +160,10 @@ function initSecurityCleanup(): void {
 // --- Init ---
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
+  const challengePanel = document.getElementById('panel-challenge');
+  if (challengePanel) mountShadowChallenge(challengePanel);
+  const reading = document.getElementById('lecture-reading');
+  if (reading) reading.innerHTML = readingSectionMarkup();
   initTabs();
   initParams();
   initEncrypt();
