@@ -8,6 +8,7 @@ export function initTabs(): void {
   const panelEncrypt = document.getElementById('panel-encrypt')!;
   const panelDecrypt = document.getElementById('panel-decrypt')!;
   const panelChallenge = document.getElementById('panel-challenge')!;
+  tabChallenge.setAttribute('aria-controls', 'challenge');
 
   const tabs = [tabEncrypt, tabDecrypt, tabChallenge];
   const panels = [panelEncrypt, panelDecrypt, panelChallenge];

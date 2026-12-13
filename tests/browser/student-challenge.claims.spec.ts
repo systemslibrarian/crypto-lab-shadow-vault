@@ -54,6 +54,7 @@ test.describe('Python Challenge', () => {
     );
     await page.click('#tab-challenge');
     await expect(page.locator('#challenge h2')).toHaveText('Challenge');
+    await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-controls', 'challenge');
     await expect(page.locator('.challenge-kind')).toHaveText('Distinguish');
     await expect(page.locator('.challenge-level')).toHaveText('Intermediate');
     await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
