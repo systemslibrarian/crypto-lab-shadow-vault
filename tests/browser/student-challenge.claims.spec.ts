@@ -116,6 +116,8 @@ test.describe('Python Challenge', () => {
     for (const [source, message] of [
       ['def adversary(oracle) -> int:\n    return 2\n', 'must return the number 0 or 1'],
       ['def adversary(oracle) -> int:\n    oracle.container()\n    oracle.container()\n    return 0\n', 'container may be called once'],
+      ["def adversary(oracle) -> int:\n    oracle.container('x')\n    return 0\n", 'container takes no argument'],
+      ["def adversary(oracle) -> int:\n    try:\n        oracle.container('x')\n    except Exception:\n        pass\n    s = oracle.container()\n    return 1 if len(s['data']) > s['fixed_size'] else 0\n", 'container takes no argument'],
       ["def adversary(oracle) -> int:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
       await page.locator('#student-code').fill(source);
@@ -169,6 +171,73 @@ test.describe('Python Challenge', () => {
     await expect(second.locator('#student-attempted')).toHaveText('0');
     expect(requests.some((request) => request.includes('share='))).toBe(false);
     expect(requests.some((request) => request.includes('/pyodide/'))).toBe(false);
+  });
+
+  test('the time between games does not reveal the hidden bit', async ({ page }) => {
+    // Before the fix only the hidden world ran Argon2id, and this program won 19 of 20 games.
+    // Now both worlds do the same work, so its wins follow Binomial(20, 1/2): 18 or more
+    // happens with chance 211/1048576 (about 0.0002).
+    const timing = [
+      'import sys, time',
+      'def adversary(oracle) -> int:',
+      '    now = time.perf_counter()',
+      "    state = sys.modules.setdefault('_timing_state', type(sys)('_timing_state'))",
+      "    gaps = state.__dict__.setdefault('gaps', [])",
+      "    last = state.__dict__.get('last')",
+      '    oracle.container()',
+      '    guess = 0',
+      '    if last is not None:',
+      '        gaps.append(now - last)',
+      '        guess = 1 if now - last > sorted(gaps)[len(gaps) // 2] else 0',
+      '    state.last = time.perf_counter()',
+      '    return guess',
+      '',
+    ].join('\n');
+    await enter(page);
+    await page.locator('#student-exercise').selectOption('honest');
+    await page.locator('#student-code').fill(timing);
+    expect(await runBatch(page, 20)).toBeLessThanOrEqual(17);
+  });
+
+  test('a hidden browser tab keeps the student program but still clears the vault fields', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('.');
+    await page.fill('#real-message', 'a vault secret');
+    await page.click('#tab-challenge');
+    const source = 'def adversary(oracle) -> int:\n    return 1  # my own work\n';
+    await page.locator('#student-code').fill(source);
+    const visibility = (state: 'hidden' | 'visible') => page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+    await visibility('hidden');
+    await page.clock.runFor(5 * 60 * 1000 + 1000);
+    await visibility('visible');
+    await expect(page.locator('#real-message')).toHaveValue('');
+    await expect(page.locator('#student-code')).toHaveValue(source);
+  });
+
+  test('the callout link shows the Challenge heading below the sticky top bar', async ({ page }) => {
+    await page.goto('.');
+    await page.locator('.challenge-callout a').click();
+    await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(async () => {
+      const bar = await page.locator('header.cl-topbar').boundingBox();
+      const heading = await page.locator('#challenge h2').boundingBox();
+      return bar && heading ? heading.y - (bar.y + bar.height) : -1;
+    }).toBeGreaterThanOrEqual(0);
+    const margin = await page.locator('#challenge').evaluate((node) => getComputedStyle(node).scrollMarginTop);
+    expect(Number.parseFloat(margin)).toBeGreaterThan(0);
+  });
+
+  test('the Python hints describe the oracle without giving away the leaky answer', async ({ page }) => {
+    await enter(page);
+    for (const id of ['honest', 'leaky-length']) {
+      await page.locator('#student-exercise').selectOption(id);
+      await expect(page.locator('#student-code-help')).toHaveText('oracle.container() returns {"data": bytes, "fixed_size": 4096}. Call it once, with no argument. Return 0 (random filler) or 1 (hidden container).');
+      await page.locator('#student-reset').click();
+      await expect(page.locator('#student-code')).not.toHaveValue(/len\(/);
+    }
   });
 
   for (const viewport of [{ width: 1280, height: 900 }, { width: 380, height: 800 }]) {

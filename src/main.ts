@@ -130,11 +130,14 @@ const IDLE_CLEAR_MS = 5 * 60 * 1000; // 5 minutes
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
 function clearSensitiveData(): void {
+  // The Challenge editor holds the student's own program, not a vault secret,
+  // so it is kept: a student who leaves the tab does not lose their work.
+  const outsideChallenge = (el: Element): boolean => !el.closest('#challenge');
   document.querySelectorAll('input[type="password"], input[type="text"]').forEach(el => {
-    (el as HTMLInputElement).value = '';
+    if (outsideChallenge(el)) (el as HTMLInputElement).value = '';
   });
   document.querySelectorAll('textarea').forEach(el => {
-    (el as HTMLTextAreaElement).value = '';
+    if (outsideChallenge(el)) (el as HTMLTextAreaElement).value = '';
   });
   const msgEl = document.getElementById('decrypted-message');
   if (msgEl) msgEl.textContent = '';

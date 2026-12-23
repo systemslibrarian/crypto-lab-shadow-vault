@@ -56,11 +56,11 @@ export const READING_DATA = {
       { paper: 'sok', why: 'The unified model separates byte shape, access traces and coercion evidence instead of treating deniability as one unqualified property.' },
     ],
     challenge: [
-      { paper: 'mobiflage', why: 'Use its explicit single-snapshot model to understand which observations the honest byte-only game intentionally withholds.' },
-      { paper: 'datalair', why: 'Use the multi-snapshot model to identify why repeated writes would change the game rather than merely add more trials.' },
-      { paper: 'sok', why: 'Use the model taxonomy to keep the measured fixed-size byte experiment narrower than a storage-deniability claim.' },
-      { paper: 'argon2', why: 'Use the KDF inputs and profiles to interpret the real work performed in every hidden-world browser trial.' },
-      { paper: 'chacha', why: 'Use the AEAD construction and nonce requirements to understand what the hidden slot authenticates and what the external marker does not.' },
+      { paper: 'mobiflage', why: 'It hides encrypted data inside random data on a mobile device. Compare what an observer of that storage can see with the bytes this game gives you.' },
+      { paper: 'datalair', why: 'An observer who sees the disk at several times can compare the copies. This game gives one copy only, so it cannot show that kind of leak.' },
+      { paper: 'sok', why: 'It compares the models used to judge deniable storage. This game checks only the bytes of one container, which is much less than deniable storage.' },
+      { paper: 'argon2', why: 'The sections on its inputs and on choosing parameters explain the Argon2id work that every game runs to build a container.' },
+      { paper: 'chacha', why: 'The section on the AEAD construction shows what the tag protects: the encrypted slot, not the extra length byte outside the container.' },
     ],
   },
   labels: {

@@ -23,7 +23,16 @@ Several exhibits demonstrate the mechanics and their limits:
 2. **Coercion-scenario walkthrough** — after creating a vault, one click re-decrypts the same container with the decoy passphrase (the plausible message an adversary can force out) and then the real passphrase, side by side, through the real Rust/WASM open path — showing that the disclosed password authenticates its decoy role while the second opening uses a separately supplied real password. It does not establish deniability against a format-aware adversary.
 3. **Measured Argon2id cost** — the Worker times a dedicated single Argon2id role/counter derivation. One warm-up is excluded; the median of three samples is reported. It includes salt hashing and material zeroization, but excludes container/RNG/AEAD/collision retry work and main-thread queue time. The cost display is a hypothetical single-machine keyspace model, not measured attacker throughput or a deniability guarantee; shared precomputation remains a separate limitation. Invalid, incomplete or wrong-parameter samples produce “measurement unavailable” and no cost claim.
 4. **Deliberate redaction** — the decrypt view shows the recovered slot offset as a filled bar with the number withheld, and returns an identical failure message for wrong passphrases and errors alike, as a presentation choice. The bar intentionally reveals approximate position, and an offline reader can authenticate a disclosed password's configured role regardless of UI redaction.
-5. **Challenge** — students implement `def adversary(oracle) -> int:` in Python. The honest exercise gives only fixed-size copied bytes from random filler or a fresh real Rust/WASM container; the leaky exercise appends one explicit payload-length byte outside the authenticated format. The panel reports run-scoped success, signed distinguishing advantage and Wilson intervals.
+5. **Challenge** — students implement `def adversary(oracle) -> int:` in Python. The honest exercise gives only 4,096 copied bytes from random filler or a fresh real Rust/WASM container; the leaky exercise appends one explicit payload-length byte outside the authenticated format. The panel reports run-scoped success, signed distinguishing advantage and Wilson intervals.
+
+## Challenge: filler or hidden container
+
+In every game a fair coin picks a hidden bit. For 0 the program gets 4,096 fresh random bytes; for 1 it gets a fresh 4,096-byte container built by the lab's own Rust/WASM `create_container` with new random messages and passphrases. `oracle.container()` returns `{"data": bytes, "fixed_size": 4096}` once; the program returns 0 or 1, and a game is won when the answer equals the hidden bit. A second call, an argument, or another answer ends the run as an error, never as a loss.
+
+- **Honest game.** Both worlds have exactly 4,096 bytes that look random, so every program is expected to win about half of the games (advantage about 0). Both worlds draw the filler and build a real container, and the bit only chooses which one is returned, so the time between games does not reveal the bit.
+- **Leaky game.** The hidden container gets one extra byte, its message length, after the 4,096 bytes. Comparing `len(data)` with `fixed_size` wins every game (success rate 1, advantage 1). The honest game is the fixed version.
+
+The take-home kit in `python/` plays the same games with the standard library only. Its hidden world is a stand-in container with the same layout (filler, two non-overlapping sealed slots); `run_game.py` runs the student's program in a separate process that sees only `container`.
 
 ## What Can Go Wrong
 
@@ -59,9 +68,9 @@ npm run test:a11y           # production-build accessibility drive at desktop an
 npm run build               # typecheck and Vite production bundle
 ```
 
-The current gates cover 81 Rust tests, 15 colocated TypeScript tests, 4 Python-kit tests, 40 production-browser tests, 2 production accessibility configurations, and 16 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
+The current gates cover 81 Rust tests, 18 colocated TypeScript tests, 24 Python-kit tests, 44 production-browser tests, 2 production accessibility configurations, and 19 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
 
-The Challenge lazy-loads the exact shared runner release and Pyodide only on the first Run. `python/` contains the dependency-free take-home kit: `oracle.py`, `run_game.py`, starters, a worked solution, frozen cross-runtime adapter fixtures and tests. The browser remains authoritative for live Argon2id and ChaCha20-Poly1305 construction.
+The Challenge lazy-loads the exact shared runner release and Pyodide only on the first Run. `python/` contains the dependency-free take-home kit: `oracle.py`, `run_game.py`, starters, worked programs, a standard-library stand-in for the container, shared fixtures and tests. The browser remains authoritative for live Argon2id and ChaCha20-Poly1305 construction.
 
 ## Independent Role-Disclosure Check
 

@@ -190,7 +190,18 @@ footer a {
 }
 
 #panel-challenge { min-width: 0; }
-#challenge { border: 1px solid var(--vault-border); border-radius: 10px; overflow: hidden; }
+#challenge {
+  --student-mono: 'IBM Plex Mono', Consolas, monospace;
+  --student-display: 'Playfair Display', Georgia, serif;
+  border: 1px solid var(--vault-border);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  /* Links to #challenge and #share= scroll here; clear the sticky top bar. */
+  scroll-margin-top: 5rem;
+}
+/* Many code fonts join ->, <= and == into one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 .lecture-reading {
   border: 1px solid var(--vault-border);

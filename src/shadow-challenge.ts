@@ -78,20 +78,17 @@ export function exposeChallengeBytes(
   return exposed;
 }
 
-async function productionBase(bit: 0 | 1, platform: ShadowChallengePlatform): Promise<{ bytes: Uint8Array; messageLength: number }> {
-  const realMessage = randomLabel(platform, 'hidden');
-  const decoyMessage = randomLabel(platform, 'cover');
-  const messageLength = new TextEncoder().encode(realMessage).length;
-  if (bit === 0) return { bytes: platform.randomBytes(PRODUCTION_SIZE), messageLength };
+async function hiddenContainerWithRetries(
+  realMessage: string,
+  decoyMessage: string,
+  platform: ShadowChallengePlatform,
+): Promise<Uint8Array> {
   let collision: Error | undefined;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const realPassphrase = randomLabel(platform, 'real-pass');
     const decoyPassphrase = randomLabel(platform, 'decoy-pass');
     try {
-      return {
-        bytes: await platform.hiddenContainer(realMessage, decoyMessage, realPassphrase, decoyPassphrase),
-        messageLength,
-      };
+      return await platform.hiddenContainer(realMessage, decoyMessage, realPassphrase, decoyPassphrase);
     } catch (cause) {
       const error = cause instanceof Error ? cause : new Error('Hidden-container generation failed.');
       if (!error.message.includes('Slot collision could not be resolved')) throw error;
@@ -99,6 +96,26 @@ async function productionBase(bit: 0 | 1, platform: ShadowChallengePlatform): Pr
     }
   }
   throw new Error(`Challenge generation exhausted fresh collision retries: ${collision?.message ?? 'unknown collision failure'}`);
+}
+
+/**
+ * Both worlds draw the same random filler and build the same real container;
+ * the hidden bit only chooses which of the two the program receives. A game
+ * therefore takes the same work and time to prepare in either world, so a
+ * program that measures the time between games learns nothing about the bit.
+ */
+async function productionBase(bit: 0 | 1, platform: ShadowChallengePlatform): Promise<{ bytes: Uint8Array; messageLength: number }> {
+  const realMessage = randomLabel(platform, 'hidden');
+  const decoyMessage = randomLabel(platform, 'cover');
+  const messageLength = new TextEncoder().encode(realMessage).length;
+  const filler = platform.randomBytes(PRODUCTION_SIZE);
+  if (!(filler instanceof Uint8Array) || filler.length !== PRODUCTION_SIZE) {
+    throw new Error('Random source returned invalid filler bytes.');
+  }
+  const container = await hiddenContainerWithRetries(realMessage, decoyMessage, platform);
+  const bytes = bit === 0 ? filler : container;
+  (bytes === filler ? container : filler).fill(0);
+  return { bytes, messageLength };
 }
 
 export async function createShadowChallenge(
