@@ -4,7 +4,10 @@ import { READING_LIST, withReading } from './reading';
 
 const expected = [
   null,
+  '10.1145/2660267.2660313',
   '10.1515/popets-2017-0035',
+  '10.1145/3576915.3623126',
+  '10.56553/popets-2024-0123',
   '10.2478/popets-2022-0039',
   '10.17487/rfc9106',
   '10.17487/rfc8439',
@@ -22,12 +25,14 @@ const between = (text: string, name: string): string =>
   text.slice(text.indexOf(`<!-- BEGIN GENERATED ${name} -->`), text.indexOf(`<!-- END GENERATED ${name} -->`));
 
 describe('Further reading data', () => {
-  it('pins the five selected sources, catalog ids and registry check date', () => {
+  it('pins the eight selected sources, catalog ids and check dates', () => {
     expect(READING_LIST.map((record) => record.doi)).toEqual(expected);
     expect(READING_LIST.map((record) => record.catalogId)).toEqual([
-      'CL12801', 'CL12384', 'CL9704', 'CL18599', 'CL18605',
+      'CL12801', 'CL4545', 'CL12384', 'CL8834', 'CL8740', 'CL9704', 'CL18599', 'CL18605',
     ]);
-    expect(READING_LIST.every((record) => record.checkedUtc === '2026-12-12')).toBe(true);
+    expect(READING_LIST.map((record) => record.checkedUtc)).toEqual([
+      '2026-12-12', '2026-12-24', '2026-12-12', '2026-12-24', '2026-12-24', '2026-12-12', '2026-12-12', '2026-12-12',
+    ]);
     const markup = between(page, 'FURTHER READING');
     expect(markup).toContain('href="https://spectrum.library.concordia.ca/id/eprint/975074/"');
     expect(markup).toContain('>Official source (no DOI)</a>');

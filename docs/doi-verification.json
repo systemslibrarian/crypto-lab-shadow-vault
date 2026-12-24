@@ -1,6 +1,6 @@
 {
-  "checkedUtc": "2026-12-12",
-  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts and README.md: the relevant sections were read before the notes were written, and the registry metadata was checked on 2026-12-12. Nothing was looked up again when this file was made. No change to cryptographic code, attack exercises or research claims.",
+  "checkedUtc": "2026-12-24",
+  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts and README.md: the relevant sections were read before the notes were written, and the registry metadata was checked on 2026-12-12. Nothing was looked up again when this file was made. No change to cryptographic code, attack exercises or research claims. The records dated 2026-12-24 were added later from the OpenAlex record named in each metadataSource.",
   "records": [
     {
       "doi": "10.1515/popets-2017-0035",
@@ -64,6 +64,52 @@
       "citation": "Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018.",
       "verifiedWith": "DOI registry metadata",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1145/2660267.2660313",
+      "title": "Toward Robust Hidden Volumes Using Write-Only Oblivious RAM",
+      "authors": [
+        "Erik-Oliver Blass",
+        "Travis Mayberry",
+        "Guevara Noubir",
+        "Kaan Onarlioglu"
+      ],
+      "year": 2014,
+      "venue": "Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security (CCS), Association for Computing Machinery, pp. 203–214",
+      "catalogId": "CL4545",
+      "citation": "Erik-Oliver Blass, Travis Mayberry, Guevara Noubir and Kaan Onarlioglu, “Toward Robust Hidden Volumes Using Write-Only Oblivious RAM,” Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security, 2014, pp. 203–214.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2660267.2660313"
+    },
+    {
+      "doi": "10.1145/3576915.3623126",
+      "title": "Shufflecake: Plausible Deniability for Multiple Hidden Filesystems on Linux",
+      "authors": [
+        "Elia Anzuoni",
+        "Tommaso Gagliardoni"
+      ],
+      "year": 2023,
+      "venue": "Proceedings of the 2023 ACM SIGSAC Conference on Computer and Communications Security (CCS), Association for Computing Machinery, pp. 3033–3047",
+      "catalogId": "CL8834",
+      "citation": "Elia Anzuoni and Tommaso Gagliardoni, “Shufflecake: Plausible Deniability for Multiple Hidden Filesystems on Linux,” Proceedings of the 2023 ACM SIGSAC Conference on Computer and Communications Security, 2023, pp. 3033–3047.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3576915.3623126"
+    },
+    {
+      "doi": "10.56553/popets-2024-0123",
+      "title": "Sloth: Key Stretching and Deniable Encryption using Secure Elements on Smartphones",
+      "authors": [
+        "Daniel Hugenroth",
+        "Alberto Sonnino",
+        "Sam Cutler",
+        "Alastair R. Beresford"
+      ],
+      "year": 2024,
+      "venue": "Proceedings on Privacy Enhancing Technologies, 2024(4), pp. 393–412",
+      "catalogId": "CL8740",
+      "citation": "Daniel Hugenroth, Alberto Sonnino, Sam Cutler and Alastair R. Beresford, “Sloth: Key Stretching and Deniable Encryption using Secure Elements on Smartphones,” Proceedings on Privacy Enhancing Technologies, 2024(4), 2024, pp. 393–412.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.56553/popets-2024-0123"
     }
   ]
 }

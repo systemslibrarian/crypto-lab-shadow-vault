@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 const expected = [
   ['Official source (no DOI)', 'https://spectrum.library.concordia.ca/id/eprint/975074/'],
+  ['doi:10.1145/2660267.2660313', 'https://doi.org/10.1145/2660267.2660313'],
   ['doi:10.1515/popets-2017-0035', 'https://doi.org/10.1515/popets-2017-0035'],
+  ['doi:10.1145/3576915.3623126', 'https://doi.org/10.1145/3576915.3623126'],
+  ['doi:10.56553/popets-2024-0123', 'https://doi.org/10.56553/popets-2024-0123'],
   ['doi:10.2478/popets-2022-0039', 'https://doi.org/10.2478/popets-2022-0039'],
   ['doi:10.17487/rfc9106', 'https://doi.org/10.17487/rfc9106'],
   ['doi:10.17487/rfc8439', 'https://doi.org/10.17487/rfc8439'],

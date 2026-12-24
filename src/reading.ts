@@ -8,8 +8,10 @@ import readingList from './reading.json';
 
 /** One record of src/reading.json, the page's Further reading list. That list is
  * written into index.html and README.md by scripts/reading-sync.mjs
- * (npm run reading:write). Relevant sections were read before its notes were
- * written. Registry or official-source metadata was checked on 12 December 2026. */
+ * (npm run reading:write). For the entries checked on 12 December 2026, relevant
+ * sections were read before the notes were written and the metadata came from the
+ * registry or official source; the later ones were checked against OpenAlex
+ * (docs/doi-verification.json). */
 export interface ReadingRecord {
   readonly label: string;
   readonly citation: string;

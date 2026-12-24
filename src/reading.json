@@ -11,12 +11,36 @@
     "note": "Encrypt exhibit: Section 2 states the single-snapshot threat model and operational assumptions that bound the coercion walkthrough. Challenge: It hides encrypted data inside random data on a mobile device. Compare what an observer of that storage can see with the bytes this game gives you."
   },
   {
+    "label": "Challenge",
+    "citation": "Erik-Oliver Blass, Travis Mayberry, Guevara Noubir and Kaan Onarlioglu, “Toward Robust Hidden Volumes Using Write-Only Oblivious RAM,” Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security, 2014, pp. 203–214.",
+    "doi": "10.1145/2660267.2660313",
+    "catalogId": "CL4545",
+    "checkedUtc": "2026-12-24",
+    "note": "Challenge: Starts from the known failure of hidden-volume tools such as TrueCrypt against an adversary who observes the disk on several separate occasions, proposes the first security definitions for hidden volumes and builds HiVE on a write-only ORAM; that multi-snapshot adversary is the one this lab's single-snapshot Challenge leaves out."
+  },
+  {
     "label": "Decrypt exhibit, Challenge",
     "citation": "Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” Proceedings on Privacy Enhancing Technologies, 2017(3), 2017, pp. 179–197.",
     "doi": "10.1515/popets-2017-0035",
     "catalogId": "CL12384",
     "checkedUtc": "2026-12-12",
     "note": "Decrypt exhibit: The introduction and model show why a multi-snapshot adversary is stronger than this page’s single-container opening. Challenge: An observer who sees the disk at several times can compare the copies. This game gives one copy only, so it cannot show that kind of leak."
+  },
+  {
+    "label": "Encrypt exhibit",
+    "citation": "Elia Anzuoni and Tommaso Gagliardoni, “Shufflecake: Plausible Deniability for Multiple Hidden Filesystems on Linux,” Proceedings of the 2023 ACM SIGSAC Conference on Computer and Communications Security, 2023, pp. 3033–3047.",
+    "doi": "10.1145/3576915.3623126",
+    "catalogId": "CL8834",
+    "checkedUtc": "2026-12-24",
+    "note": "Encrypt exhibit: Presented as a successor to TrueCrypt and VeraCrypt, it manages multiple hidden volumes per device so that denying the existence of further hidden data stays plausible, in contrast to this lab's format, which always writes exactly two slots; the authors state that it does not natively protect against multi-snapshot adversaries."
+  },
+  {
+    "label": "Encrypt exhibit",
+    "citation": "Daniel Hugenroth, Alberto Sonnino, Sam Cutler and Alastair R. Beresford, “Sloth: Key Stretching and Deniable Encryption using Secure Elements on Smartphones,” Proceedings on Privacy Enhancing Technologies, 2024(4), 2024, pp. 393–412.",
+    "doi": "10.56553/popets-2024-0123",
+    "catalogId": "CL8740",
+    "checkedUtc": "2026-12-24",
+    "note": "Encrypt exhibit: Argues that password-based key stretching gives no strict time guarantee because attackers can guess passwords in parallel, rate-limits guessing with a smartphone Secure Element and builds HiddenSloth, a plausibly deniable encryption scheme with multi-snapshot resistance; read it beside the Argon2id cost exhibit, whose figure is a single-machine model rather than measured attacker throughput."
   },
   {
     "label": "Decrypt exhibit, Challenge",
