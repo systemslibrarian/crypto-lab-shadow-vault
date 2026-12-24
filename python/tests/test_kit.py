@@ -272,6 +272,14 @@ class Runner(unittest.TestCase):
         self.assertIn("took longer than 0.5 seconds", stopped(program("while True:\n    pass"), fixture_game("honest", 0), time_limit=0.5))
         self.assertLess(time.monotonic() - started, 10)
 
+    def test_a_process_that_ended_between_two_games_stops_the_batch(self):
+        with run_game.Runner(STARTER) as runner:
+            runner.play(fixture_game("honest", 0))
+            runner.process.kill()
+            runner.process.wait()
+            with self.assertRaisesRegex(run_game.GameStopped, "ended its Python process"):
+                runner.play(fixture_game("honest", 0))
+
     def test_the_reply_holds_only_the_data_and_the_public_size(self):
         check = program("s = oracle.container()\nreturn 1 if sorted(s) == ['data', 'fixed_size'] and type(s['data']) is bytes and type(s['fixed_size']) is int else 0")
         self.assertTrue(play(check, fixture_game("honest", 1)).won)

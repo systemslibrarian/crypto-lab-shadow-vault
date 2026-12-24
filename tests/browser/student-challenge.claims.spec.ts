@@ -235,6 +235,8 @@ test.describe('Python Challenge', () => {
     for (const id of ['honest', 'leaky-length']) {
       await page.locator('#student-exercise').selectOption(id);
       await expect(page.locator('#student-code-help')).toHaveText('oracle.container() returns {"data": bytes, "fixed_size": 4096}. Call it once, with no argument. Return 0 (random filler) or 1 (hidden container).');
+      // The card asks for a prediction first, so the text beside the empty results explains only the scale.
+      await expect(page.locator('#student-stat-explanation')).toHaveText('Success rate: the share of games you guessed right. Advantage: 2 × success rate − 1. An advantage near 0 is no better than a coin flip; an advantage of 1 means right in every game.');
       await page.locator('#student-reset').click();
       await expect(page.locator('#student-code')).not.toHaveValue(/len\(/);
     }

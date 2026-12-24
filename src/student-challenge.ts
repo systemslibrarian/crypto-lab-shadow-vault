@@ -44,6 +44,8 @@ const jsLeaky = `async function attack(oracle) {
 
 const API_HINT = 'container() returns the bytes and the public size, once. Return 0 for random filler or 1 for a hidden container.';
 const PYTHON_API_HINT = 'oracle.container() returns {"data": bytes, "fixed_size": 4096}. Call it once, with no argument. Return 0 (random filler) or 1 (hidden container).';
+/** Shown beside the still-empty results, so it explains the scale and does not answer the card's prediction question. */
+const SCALE = 'Success rate: the share of games you guessed right. Advantage: 2 × success rate − 1. An advantage near 0 is no better than a coin flip; an advantage of 1 means right in every game.';
 const BUDGET = 'One container() call with no argument. A second call, an argument, or an answer other than 0 or 1 ends the run with an error.';
 
 const exercises: StudentExercise<0 | 1>[] = [
@@ -55,7 +57,7 @@ const exercises: StudentExercise<0 | 1>[] = [
     apiHint: API_HINT,
     metric: {
       kind: 'distinguishing',
-      explanation: 'Success rate: the share of games you guessed right. Advantage: 2 × success rate − 1. If the bytes show nothing, every program is right about half of the time, so its advantage is near 0.',
+      explanation: SCALE,
     },
     card: withReading('challenge', {
       construction: 'Random filler, or a new 4,096-byte Shadow Vault container made by this lab’s Rust/WASM code.',
@@ -85,7 +87,7 @@ const exercises: StudentExercise<0 | 1>[] = [
     apiHint: API_HINT,
     metric: {
       kind: 'distinguishing',
-      explanation: 'Success rate: the share of games you guessed right. Advantage: 2 × success rate − 1. Here a correct program wins every game: success rate 100% and advantage 1.',
+      explanation: SCALE,
     },
     card: withReading('challenge', {
       construction: 'The honest game, plus one byte with the message length after the hidden container.',

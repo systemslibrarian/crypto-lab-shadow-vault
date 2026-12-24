@@ -68,7 +68,7 @@ npm run test:a11y           # production-build accessibility drive at desktop an
 npm run build               # reading-list check, typecheck and Vite production bundle
 ```
 
-The current gates cover 81 Rust tests, 18 colocated TypeScript tests, 24 Python-kit tests, 46 production-browser tests, 2 production accessibility configurations, and 19 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
+The current gates cover 81 Rust tests, 18 colocated TypeScript tests, 25 Python-kit tests, 46 production-browser tests, 2 production accessibility configurations, and 19 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
 
 The Challenge lazy-loads the exact shared runner release and Pyodide only on the first Run. `python/` contains the dependency-free take-home kit: `oracle.py`, `run_game.py`, starters, worked programs, a standard-library stand-in for the container, shared fixtures and tests. The browser remains authoritative for live Argon2id and ChaCha20-Poly1305 construction.
 
