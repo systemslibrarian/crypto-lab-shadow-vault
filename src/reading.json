@@ -1,0 +1,45 @@
+[
+  {
+    "label": "Encrypt exhibit, Challenge",
+    "citation": "Adam Skillen and Mohammad Mannan, “On Implementing Deniable Storage Encryption for Mobile Devices,” Network and Distributed System Security Symposium, 2013.",
+    "doi": null,
+    "officialSource": "https://spectrum.library.concordia.ca/id/eprint/975074/",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "This repository lists the paper by its official Concordia University repository page, as a source without a DOI (checked 2026-12-12).",
+    "catalogId": "CL12801",
+    "checkedUtc": "2026-12-12",
+    "note": "Encrypt exhibit: Section 2 states the single-snapshot threat model and operational assumptions that bound the coercion walkthrough. Challenge: It hides encrypted data inside random data on a mobile device. Compare what an observer of that storage can see with the bytes this game gives you."
+  },
+  {
+    "label": "Decrypt exhibit, Challenge",
+    "citation": "Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” Proceedings on Privacy Enhancing Technologies, 2017(3), 2017, pp. 179–197.",
+    "doi": "10.1515/popets-2017-0035",
+    "catalogId": "CL12384",
+    "checkedUtc": "2026-12-12",
+    "note": "Decrypt exhibit: The introduction and model show why a multi-snapshot adversary is stronger than this page’s single-container opening. Challenge: An observer who sees the disk at several times can compare the copies. This game gives one copy only, so it cannot show that kind of leak."
+  },
+  {
+    "label": "Decrypt exhibit, Challenge",
+    "citation": "Chen Chen, Xiao Liang, Bogdan Carbunar and Radu Sion, “SoK: Plausibly Deniable Storage,” Proceedings on Privacy Enhancing Technologies, 2022(2), 2022, pp. 132–151.",
+    "doi": "10.2478/popets-2022-0039",
+    "catalogId": "CL9704",
+    "checkedUtc": "2026-12-12",
+    "note": "Decrypt exhibit: The unified model separates byte shape, access traces and coercion evidence instead of treating deniability as one unqualified property. Challenge: It compares the models used to judge deniable storage. This game checks only the bytes of one container, which is much less than deniable storage."
+  },
+  {
+    "label": "Encrypt exhibit, Challenge",
+    "citation": "A. Biryukov, D. Dinu, D. Khovratovich and S. Josefsson, “Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications,” RFC 9106, 2021.",
+    "doi": "10.17487/rfc9106",
+    "catalogId": "CL18599",
+    "checkedUtc": "2026-12-12",
+    "note": "Encrypt exhibit: The input and recommended-profile sections explain the password-derivation parameters exposed by this exhibit. Challenge: The sections on its inputs and on choosing parameters explain the Argon2id work that every game runs to build a container."
+  },
+  {
+    "label": "Encrypt exhibit, Challenge",
+    "citation": "Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018.",
+    "doi": "10.17487/rfc8439",
+    "catalogId": "CL18605",
+    "checkedUtc": "2026-12-12",
+    "note": "Encrypt exhibit: The block-function, AEAD nonce-rule and vector sections define the authenticated cipher used for each slot. Challenge: The section on the AEAD construction shows what the tag protects: the encrypted slot, not the extra length byte outside the container."
+  }
+]

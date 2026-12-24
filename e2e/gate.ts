@@ -227,24 +227,30 @@ export async function assertSingleBanner(page: Page): Promise<void> {
 }
 
 /**
- * An explicit role on a list REPLACES its implicit `list` role, orphaning every
- * `<li>` under it — and a redundant `role="list"` makes axe apply
+ * An explicit NON-LIST role on a list REPLACES its implicit `list` role, orphaning
+ * every `<li>` under it — and a redundant `role="list"` makes axe apply
  * `aria-required-children`, which fails whenever the list is empty. Neither is
  * reliably visible to a source grep, because a role can be assigned as a JS
  * property in an element-creation helper rather than as markup. Ask the DOM.
  *
- * This lab has two lists — the modal's "cannot protect against" `<ul>` and its
- * related-projects `<ul>` — and neither carries a role. They are also never
- * empty, which is a property of the content, not of the code, and is exactly
- * why the assertion is cheap enough to keep.
+ * This lab has four lists. The modal's "cannot protect against" `<ul>` and its
+ * related-projects `<ul>` carry no role; the generated Further reading and
+ * Related demos `<ul>`s carry `role="list"`, which keeps list semantics where a
+ * browser drops them from an unstyled list. That one role is allowed only on a
+ * list that has items; every other role on a list still fails.
  */
 export async function assertListSemantics(page: Page): Promise<void> {
   const broken = await page.$$eval('ul[role], ol[role]', (els) =>
-    els.map(
-      (e) => `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
-    )
+    els
+      .filter((e) => e.getAttribute('role') !== 'list' || e.children.length === 0)
+      .map(
+        (e) => `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
+      )
   );
-  expect(broken, 'an explicit role on a list deletes its list semantics').toEqual([]);
+  expect(
+    broken,
+    'an explicit non-list role on a list deletes its semantics; an empty role="list" fails aria-required-children'
+  ).toEqual([]);
 }
 
 /**
@@ -375,8 +381,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#panel-encrypt')).toBeVisible();
   await expect(page.locator('#panel-decrypt')).toBeHidden();
   await expect(page.locator('#panel-challenge')).toBeHidden();
-  await expect(page.locator('#lecture-reading')).toBeVisible();
-  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
+  await expect(page.locator('#further-reading')).toBeVisible();
+  await expect(page.locator('main #further-reading')).toHaveCount(0);
   await expect(page.locator('input[name="container-size"][value="8192"]')).toBeChecked();
   await expect(page.locator('#btn-toggle-params')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#params-panel')).toBeHidden();
@@ -410,7 +416,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
  *
  * WCAG 1.4.10 (Reflow, AA). axe has no rule for this at all. The shapes at
  * risk on this page are its flex rows — the two-card message grid (which
- * collapses under `md:`), the radio row, the tab row, and the 512-cell
+ * collapses under `md:`), the radio row, the exhibit strip, and the 512-cell
  * container map (`flex-wrap` on all of them is what this protects) — plus the
  * top bar, whose touch-target `min-width` is deliberately gated to
  * `min-width: 380px` for exactly this reason.
@@ -719,8 +725,8 @@ export async function scan(page: Page, label: string): Promise<void> {
   // than WCAG-tagged, so `withTags` alone does not reach them — and this page
   // has the shape they catch: a sticky `<header role="banner">` above a
   // `<div id="app">` that itself contains a demoted `<header class="cl-hero">`
-  // with an `<aside class="cl-hero-why">` inside it, plus two `<nav>`s (one of
-  // them doubling as the tablist) and a `<footer>`.
+  // with an `<aside class="cl-hero-why">` inside it, plus three `<nav>`s (one of
+  // them doubling as the tablist, one the Related demos) and a `<footer>`.
   const wcag = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const landmarks = await new AxeBuilder({ page })
     .withRules([
@@ -1073,7 +1079,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.click('#tab-challenge');
   await expect(page.locator('#panel-challenge')).toBeVisible();
   await expect(page.locator('#challenge h2')).toHaveText('Challenge');
-  await expect(page.locator('#lecture-reading')).toBeVisible();
+  await expect(page.locator('#further-reading')).toBeVisible();
   await scanAt('Challenge tab — Python editor ready and Further reading still visible');
 
   await page.selectOption('#student-exercise', 'leaky-length');

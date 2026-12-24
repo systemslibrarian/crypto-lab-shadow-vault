@@ -482,7 +482,7 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // them. Restricted to link-shaped BUTTONS — prose links identify
       // themselves by their text and are not 1.4.11 cases — and anything that
       // slips through still has to pass the "is it trying to draw itself as a
-      // control?" test below. This lab's footer Source / related-demo links and
+      // control?" test below. This lab's footer Source link, Related demos pills and
       // the modal's VeraCrypt link are plain prose links (no `btn` in any
       // class), so they are not judged here; their ink is measured all the same
       // by the 1.4.3 walk in `contrast.ts`.
@@ -506,22 +506,19 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // `border-*-width` on every side but then judged `borderTopStyle` and
       // measured `borderTopColor` alone, and excused the mismatch on the
       // grounds that this page never mixes a transparent side with a painted
-      // one. It does: the ACTIVE tab is `border-b-2` in crimson with the other
-      // three sides at zero width, so `border-top` is the one edge that is not
-      // the boundary. Reading it happened to give the right answer only
-      // because Tailwind's `border-<colour>` sets all four colours at once.
+      // one. It does: each cell of the exhibit strip paints its top and left
+      // lines in `--strip-line`, has no right border, and paints its bottom
+      // border only while it is selected, in `--accent`.
       // Elsewhere in this fleet the same code reported 1.12:1 for a selected
       // tab whose entire boundary was a 3px `border-bottom` underline. The
       // per-side walk removes the assumption rather than restating it.
       //
       // A border only counts as an ATTEMPT at a boundary if it lays ink down.
-      // Tailwind reserves layout slots with fully transparent borders — this
-      // lab's inactive tab carries `border-b-2 border-transparent` purely so
-      // the ENCRYPT/DECRYPT row does not jump when the crimson selection
-      // underline moves — and a zero-alpha border draws nothing, exactly like
-      // no border. Without this test the inactive tab (no fill, text-only
-      // identification, a WCAG-legitimate shape) is "judged" on ink that does
-      // not exist and reported at 1:1 forever.
+      // A layout slot can be reserved with a fully transparent border — an
+      // unselected strip cell carries a 3px transparent `border-bottom` purely
+      // so its text does not jump when the selection underline moves — and a
+      // zero-alpha border draws nothing, exactly like no border. Without this
+      // test a control would be "judged" on ink that does not exist.
       const SIDES = ['top', 'right', 'bottom', 'left'] as const;
       const paintedSides = SIDES.filter((side) => {
         if (parseFloat(cs.getPropertyValue(`border-${side}-width`) || '0') <= 0) return false;

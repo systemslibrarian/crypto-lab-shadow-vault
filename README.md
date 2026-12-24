@@ -65,10 +65,10 @@ npm run dev
 npm test                    # Rust, TypeScript, Python-kit and Tier A mutation gates
 npm run test:browser        # production-build browser claims and Challenge checks
 npm run test:a11y           # production-build accessibility drive at desktop and 380px
-npm run build               # typecheck and Vite production bundle
+npm run build               # reading-list check, typecheck and Vite production bundle
 ```
 
-The current gates cover 81 Rust tests, 18 colocated TypeScript tests, 24 Python-kit tests, 44 production-browser tests, 2 production accessibility configurations, and 19 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
+The current gates cover 81 Rust tests, 18 colocated TypeScript tests, 24 Python-kit tests, 46 production-browser tests, 2 production accessibility configurations, and 19 Tier A source mutations of the Challenge win path. The mutation script works in a temporary copy and verifies both the changed bundle hash and surgical restoration.
 
 The Challenge lazy-loads the exact shared runner release and Pyodide only on the first Run. `python/` contains the dependency-free take-home kit: `oracle.py`, `run_game.py`, starters, worked programs, a standard-library stand-in for the container, shared fixtures and tests. The browser remains authoritative for live Argon2id and ChaCha20-Poly1305 construction.
 
@@ -76,21 +76,41 @@ The Challenge lazy-loads the exact shared runner release and Pyodide only on the
 
 With Node >=24.7, run `node verification/disclosed-role.mjs`. The shipped WASM creates a 4096-byte container at 16384 KiB / 2 iterations / 1 lane; Node's independent crypto implementation then receives only the container and one password and tests public role/counter candidates. The decoy-only attack, a bounded three-candidate dictionary recovering only the decoy, a separately supplied real-password control and a wrong-password negative control are asserted. The bounded dictionary is a counterexample to automatic two-message recovery, not an entropy or exhaustive password-search claim. Unsupported Node versions fail explicitly rather than pretending the check passed. This is artifact behavior evidence, not source-to-binary provenance or a timing/security audit. Browser regression coverage exercises the actual coercion flow at desktop, 380px and 320px and keeps the role limit visible.
 
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Encrypt exhibit, Challenge.** Adam Skillen and Mohammad Mannan, “On Implementing Deniable Storage Encryption for Mobile Devices,” Network and Distributed System Security Symposium, 2013. [Official source (no DOI)](https://spectrum.library.concordia.ca/id/eprint/975074/). Encrypt exhibit: Section 2 states the single-snapshot threat model and operational assumptions that bound the coercion walkthrough. Challenge: It hides encrypted data inside random data on a mobile device. Compare what an observer of that storage can see with the bytes this game gives you.
+- **Decrypt exhibit, Challenge.** Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” Proceedings on Privacy Enhancing Technologies, 2017(3), 2017, pp. 179–197. [doi:10.1515/popets-2017-0035](https://doi.org/10.1515/popets-2017-0035). Decrypt exhibit: The introduction and model show why a multi-snapshot adversary is stronger than this page’s single-container opening. Challenge: An observer who sees the disk at several times can compare the copies. This game gives one copy only, so it cannot show that kind of leak.
+- **Decrypt exhibit, Challenge.** Chen Chen, Xiao Liang, Bogdan Carbunar and Radu Sion, “SoK: Plausibly Deniable Storage,” Proceedings on Privacy Enhancing Technologies, 2022(2), 2022, pp. 132–151. [doi:10.2478/popets-2022-0039](https://doi.org/10.2478/popets-2022-0039). Decrypt exhibit: The unified model separates byte shape, access traces and coercion evidence instead of treating deniability as one unqualified property. Challenge: It compares the models used to judge deniable storage. This game checks only the bytes of one container, which is much less than deniable storage.
+- **Encrypt exhibit, Challenge.** A. Biryukov, D. Dinu, D. Khovratovich and S. Josefsson, “Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications,” RFC 9106, 2021. [doi:10.17487/rfc9106](https://doi.org/10.17487/rfc9106). Encrypt exhibit: The input and recommended-profile sections explain the password-derivation parameters exposed by this exhibit. Challenge: The sections on its inputs and on choosing parameters explain the Argon2id work that every game runs to build a container.
+- **Encrypt exhibit, Challenge.** Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439). Encrypt exhibit: The block-function, AEAD nonce-rule and vector sections define the authenticated cipher used for each slot. Challenge: The section on the AEAD construction shows what the tag protects: the encrypted slot, not the extra length byte outside the container.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by `npm run reading:write`; `npm run build` first runs `npm run reading:check`. `docs/doi-verification.json` holds one bibliographic record per DOI.
+
 ## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
+- [KDF Arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/)
+- [Phantom Vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/)
+- [Corrupted Oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/)
+- [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+### How the related labs connect to this one
 
 - [crypto-lab-chacha20-stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — the ChaCha20 stream cipher that underlies this demo's ChaCha20-Poly1305 AEAD.
 - [crypto-lab-kdf-arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/) — Argon2id, scrypt, PBKDF2, and HKDF side by side, the password-hashing family used here for key derivation.
 - [crypto-lab-phantom-vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/) — Argon2id + HMAC-DRBG stateless password generation, a sibling vault demo.
 - [crypto-lab-corrupted-oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/) — ChaCha20-DRBG and the Dual_EC backdoor demonstration.
 - [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — authenticated public-key encryption (ECIES, RSA-OAEP, AES-256-GCM).
-
-## Primary Sources
-
-- **Encrypt exhibit and Challenge.** Adam Skillen and Mohammad Mannan, “On Implementing Deniable Storage Encryption for Mobile Devices,” Network and Distributed System Security Symposium, 2013. [Official source (no DOI)](https://spectrum.library.concordia.ca/id/eprint/975074/)
-- **Decrypt exhibit and Challenge.** Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” *Proceedings on Privacy Enhancing Technologies*, 2017(3), 2017, pp. 179–197. [doi:10.1515/popets-2017-0035](https://doi.org/10.1515/popets-2017-0035)
-- **Decrypt exhibit and Challenge.** Chen Chen, Xiao Liang, Bogdan Carbunar and Radu Sion, “SoK: Plausibly Deniable Storage,” *Proceedings on Privacy Enhancing Technologies*, 2022(2), 2022, pp. 132–151. [doi:10.2478/popets-2022-0039](https://doi.org/10.2478/popets-2022-0039)
-- **Encrypt exhibit and Challenge.** A. Biryukov, D. Dinu, D. Khovratovich and S. Josefsson, “Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications,” RFC 9106, 2021. [doi:10.17487/rfc9106](https://doi.org/10.17487/rfc9106)
-- **Encrypt exhibit and Challenge.** Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439)
 
 ## Documentation
 

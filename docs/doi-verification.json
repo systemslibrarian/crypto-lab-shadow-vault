@@ -1,0 +1,69 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts and README.md: the relevant sections were read before the notes were written, and the registry metadata was checked on 2026-12-12. Nothing was looked up again when this file was made. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1515/popets-2017-0035",
+      "title": "DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries",
+      "authors": [
+        "Anrin Chakraborti",
+        "Chen Chen",
+        "Radu Sion"
+      ],
+      "year": 2017,
+      "venue": "Proceedings on Privacy Enhancing Technologies, 2017(3)",
+      "pages": "179-197",
+      "catalogId": "CL12384",
+      "citation": "Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” Proceedings on Privacy Enhancing Technologies, 2017(3), 2017, pp. 179–197.",
+      "verifiedWith": "DOI registry metadata",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.2478/popets-2022-0039",
+      "title": "SoK: Plausibly Deniable Storage",
+      "authors": [
+        "Chen Chen",
+        "Xiao Liang",
+        "Bogdan Carbunar",
+        "Radu Sion"
+      ],
+      "year": 2022,
+      "venue": "Proceedings on Privacy Enhancing Technologies, 2022(2)",
+      "pages": "132-151",
+      "catalogId": "CL9704",
+      "citation": "Chen Chen, Xiao Liang, Bogdan Carbunar and Radu Sion, “SoK: Plausibly Deniable Storage,” Proceedings on Privacy Enhancing Technologies, 2022(2), 2022, pp. 132–151.",
+      "verifiedWith": "DOI registry metadata",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.17487/rfc9106",
+      "title": "Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications",
+      "authors": [
+        "A. Biryukov",
+        "D. Dinu",
+        "D. Khovratovich",
+        "S. Josefsson"
+      ],
+      "year": 2021,
+      "venue": "RFC 9106",
+      "catalogId": "CL18599",
+      "citation": "A. Biryukov, D. Dinu, D. Khovratovich and S. Josefsson, “Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications,” RFC 9106, 2021.",
+      "verifiedWith": "DOI registry metadata",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.17487/rfc8439",
+      "title": "ChaCha20 and Poly1305 for IETF Protocols",
+      "authors": [
+        "Y. Nir",
+        "A. Langley"
+      ],
+      "year": 2018,
+      "venue": "RFC 8439",
+      "catalogId": "CL18605",
+      "citation": "Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018.",
+      "verifiedWith": "DOI registry metadata",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}

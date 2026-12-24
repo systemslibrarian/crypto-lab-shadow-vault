@@ -1,5 +1,5 @@
 /**
- * Tab switching — Encrypt / Decrypt / Challenge tabs and deep links.
+ * The exhibit strip — Encrypt / Decrypt / Challenge tabs — and deep links.
  */
 export function initTabs(): void {
   const tabEncrypt = document.getElementById('tab-encrypt')!;
@@ -18,29 +18,37 @@ export function initTabs(): void {
       const isActive = i === index;
       tab.setAttribute('aria-selected', String(isActive));
       tab.setAttribute('tabindex', isActive ? '0' : '-1');
-      tab.classList.toggle('border-vault-crimson', isActive);
-      tab.classList.toggle('text-vault-text', isActive);
-      tab.classList.toggle('border-transparent', !isActive);
-      tab.classList.toggle('text-vault-text-dim', !isActive);
       panels[i].classList.toggle('hidden', !isActive);
     });
     if (focus) tabs[index].focus();
   }
 
-  tabEncrypt.addEventListener('click', () => activate(0));
-  tabDecrypt.addEventListener('click', () => activate(1));
-  tabChallenge.addEventListener('click', () => activate(2));
+  /**
+   * A pointer click on a cell of the strip brings the top of the panel it opened to
+   * just under the sticky top bar. Keyboard activation (Enter or Space, a click with
+   * `detail` 0) and the arrow keys do not scroll, so the focused tab stays in view.
+   */
+  function showPanelTop(index: number): void {
+    const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+    const top = panels[index].getBoundingClientRect().top + window.scrollY - bar - 12;
+    window.scrollTo({ top: Math.max(0, top) });
+  }
 
-  // Keyboard navigation per WAI-ARIA tabs pattern
+  // Click and keyboard navigation per WAI-ARIA tabs pattern
   tabs.forEach((tab, index) => {
+    tab.addEventListener('click', (e) => {
+      activate(index);
+      if (e.detail > 0) showPanelTop(index);
+    });
     tab.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const next = e.key === 'ArrowRight'
-          ? (index + 1) % tabs.length
-          : (index - 1 + tabs.length) % tabs.length;
-        activate(next);
-      }
+      let next: number;
+      if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      activate(next);
     });
   });
 
@@ -52,6 +60,15 @@ export function initTabs(): void {
     requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView());
   }
 
+  /** Further reading's address was #lecture-reading; links shared with it still land there. */
+  function showReadingHash(): void {
+    if (location.hash === '#lecture-reading') history.replaceState(null, '', '#further-reading');
+    if (location.hash !== '#further-reading') return;
+    requestAnimationFrame(() => document.getElementById('further-reading')?.scrollIntoView());
+  }
+
   window.addEventListener('hashchange', activateHash);
+  window.addEventListener('hashchange', showReadingHash);
   activateHash();
+  showReadingHash();
 }

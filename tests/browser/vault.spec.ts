@@ -312,6 +312,28 @@ test.describe('Tab Navigation', () => {
     await expect(encryptPanel).toBeVisible();
     await expect(decryptPanel).toBeHidden();
   });
+
+  test('the exhibit strip numbers its cells, names them by title alone and answers Home and End', async ({ page }) => {
+    await page.goto('.');
+    const cells = page.locator('.exhibit-strip[role="tablist"] > .exhibit-strip-item');
+    await expect(cells).toHaveText(['ENCRYPT', 'DECRYPT', 'Challenge']);
+    for (const [index, name] of ['ENCRYPT', 'DECRYPT', 'Challenge'].entries()) {
+      const number = cells.nth(index).locator('.exhibit-strip-num');
+      await expect(number).toHaveAttribute('data-num', `0${index + 1}`);
+      await expect(number).toHaveAttribute('aria-hidden', 'true');
+      await expect(cells.nth(index)).toHaveAccessibleName(name);
+    }
+
+    await page.locator('#tab-encrypt').focus();
+    await page.keyboard.press('End');
+    await expect(page.locator('#tab-challenge')).toBeFocused();
+    await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#panel-challenge')).toBeVisible();
+    await page.keyboard.press('Home');
+    await expect(page.locator('#tab-encrypt')).toBeFocused();
+    await expect(page.locator('#panel-encrypt')).toBeVisible();
+    await expect(page.locator('#panel-challenge')).toBeHidden();
+  });
 });
 
 test.describe('Passphrase Character-Mix Heuristic', () => {

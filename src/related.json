@@ -1,0 +1,22 @@
+[
+  {
+    "id": "chacha20-stream",
+    "title": "ChaCha20 Stream"
+  },
+  {
+    "id": "kdf-arena",
+    "title": "KDF Arena"
+  },
+  {
+    "id": "phantom-vault",
+    "title": "Phantom Vault"
+  },
+  {
+    "id": "corrupted-oracle",
+    "title": "Corrupted Oracle"
+  },
+  {
+    "id": "iron-letter",
+    "title": "Iron Letter"
+  }
+]

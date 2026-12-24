@@ -14,11 +14,13 @@
     "test:a11y": "playwright test --config=playwright.a11y.config.ts",
     "test:all": "npm run test && npm run test:browser",
     "dev": "vite",
-    "build": "npm run test:publish-request && tsc --noEmit && vite build",
+    "build": "npm run reading:check && npm run test:publish-request && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-shadow-vault --ref main",
-    "test:publish-request": "node --test tests/publish-request.node.mjs"
+    "test:publish-request": "node --test tests/publish-request.node.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

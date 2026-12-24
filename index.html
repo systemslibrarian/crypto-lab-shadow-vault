@@ -165,32 +165,27 @@
           </aside>
         </header>
         <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
-        <div class="text-center mb-6 sm:mb-8">
-          <button id="btn-how-it-works" type="button" class="text-vault-text-dim hover:text-vault-text text-sm border border-vault-border px-3 py-1.5 rounded transition-colors duration-300 min-h-[44px]" aria-label="How it works">
-            HOW IT WORKS
-          </button>
-        </div>
       </div>
 
-      <p id="role-privacy-warning" class="text-sm text-vault-text bg-vault-surface border border-vault-border rounded-lg p-4 mb-6 leading-relaxed"><strong>Role privacy is not provided.</strong> A format-aware reader can classify a disclosed passphrase as real or decoy by trying the public role/counter domains and authenticating a slot. They do not need the other passphrase. This identifies the configured role, not the importance of its message, and does not recover the unopened plaintext. Hiding labels or equalizing derivation work in this UI does not prevent that offline test. Guessing an independently chosen passphrase opens its own slot, not both messages. Recovering the other password is a separate attack; correlated or reused passwords add risks.</p>
-
-      <!-- Tabs -->
-      <nav class="flex flex-wrap gap-0 mb-6 border-b border-vault-border" role="tablist" aria-label="Vault operations">
-        <button id="tab-encrypt" type="button" class="tab-btn active px-6 py-3 text-sm font-semibold border-b-2 border-vault-crimson text-vault-text transition-colors duration-300 min-h-[44px]" role="tab" aria-selected="true" aria-controls="panel-encrypt">
-          ENCRYPT
-        </button>
-        <button id="tab-decrypt" type="button" class="tab-btn px-6 py-3 text-sm font-semibold border-b-2 border-transparent text-vault-text-dim hover:text-vault-text transition-colors duration-300 min-h-[44px]" role="tab" aria-selected="false" aria-controls="panel-decrypt">
-          DECRYPT
-        </button>
-        <button id="tab-challenge" type="button" class="tab-btn px-6 py-3 text-sm font-semibold border-b-2 border-transparent text-vault-text-dim hover:text-vault-text transition-colors duration-300 min-h-[44px]" role="tab" aria-selected="false" aria-controls="panel-challenge">
-          Challenge
-        </button>
+      <!-- Exhibit strip: the tab list. Each number is drawn in CSS from data-num, so a tab's text and name stay its title alone. -->
+      <nav class="exhibit-strip" role="tablist" aria-label="Vault operations">
+        <button id="tab-encrypt" type="button" class="exhibit-strip-item" role="tab" aria-selected="true" aria-controls="panel-encrypt" tabindex="0"><span class="exhibit-strip-num" aria-hidden="true" data-num="01"></span>ENCRYPT</button>
+        <button id="tab-decrypt" type="button" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-decrypt" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true" data-num="02"></span>DECRYPT</button>
+        <button id="tab-challenge" type="button" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true" data-num="03"></span>Challenge</button>
       </nav>
 
       <!-- Main Content -->
       <main id="main-content">
         <!-- Encrypt Panel -->
         <section id="panel-encrypt" role="tabpanel" aria-labelledby="tab-encrypt">
+          <!-- The scope of the whole exhibit, before anything is typed -->
+          <p id="role-privacy-warning" class="text-sm text-vault-text bg-vault-surface border border-vault-border rounded-lg p-4 mb-6 leading-relaxed"><strong>Role privacy is not provided.</strong> A format-aware reader can classify a disclosed passphrase as real or decoy by trying the public role/counter domains and authenticating a slot. They do not need the other passphrase. This identifies the configured role, not the importance of its message, and does not recover the unopened plaintext. Hiding labels or equalizing derivation work in this UI does not prevent that offline test. Guessing an independently chosen passphrase opens its own slot, not both messages. Recovering the other password is a separate attack; correlated or reused passwords add risks.</p>
+          <div class="text-center mb-6 sm:mb-8">
+            <button id="btn-how-it-works" type="button" class="text-vault-text-dim hover:text-vault-text text-sm border border-vault-border px-3 py-1.5 rounded transition-colors duration-300 min-h-[44px]" aria-label="How it works">
+              HOW IT WORKS
+            </button>
+          </div>
+
           <div class="grid md:grid-cols-2 gap-6 mb-6">
             <!-- Real Message -->
             <div class="bg-vault-surface border border-vault-border rounded-lg p-5">
@@ -418,23 +413,44 @@
         <section id="panel-challenge" role="tabpanel" aria-labelledby="tab-challenge" class="hidden"></section>
       </main>
 
-      <section id="lecture-reading" class="lecture-reading mt-12" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
 
-      <!-- Footer -->
-      <footer class="mt-12 pt-6 border-t border-vault-border text-center">
-        <p id="self-test-status" class="text-xs text-vault-text-muted mb-2" aria-live="polite"></p>
-        <p class="text-xs text-vault-text-muted">
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Encrypt exhibit, Challenge.</strong> Adam Skillen and Mohammad Mannan, “On Implementing Deniable Storage Encryption for Mobile Devices,” Network and Distributed System Security Symposium, 2013. <a href="https://spectrum.library.concordia.ca/id/eprint/975074/" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Encrypt exhibit: Section 2 states the single-snapshot threat model and operational assumptions that bound the coercion walkthrough. Challenge: It hides encrypted data inside random data on a mobile device. Compare what an observer of that storage can see with the bytes this game gives you.</li>
+      <li><strong>Decrypt exhibit, Challenge.</strong> Anrin Chakraborti, Chen Chen and Radu Sion, “DataLair: Efficient Block Storage with Plausible Deniability against Multi-Snapshot Adversaries,” Proceedings on Privacy Enhancing Technologies, 2017(3), 2017, pp. 179–197. <a href="https://doi.org/10.1515/popets-2017-0035" target="_blank" rel="noopener noreferrer">doi:10.1515/popets-2017-0035</a>. Decrypt exhibit: The introduction and model show why a multi-snapshot adversary is stronger than this page’s single-container opening. Challenge: An observer who sees the disk at several times can compare the copies. This game gives one copy only, so it cannot show that kind of leak.</li>
+      <li><strong>Decrypt exhibit, Challenge.</strong> Chen Chen, Xiao Liang, Bogdan Carbunar and Radu Sion, “SoK: Plausibly Deniable Storage,” Proceedings on Privacy Enhancing Technologies, 2022(2), 2022, pp. 132–151. <a href="https://doi.org/10.2478/popets-2022-0039" target="_blank" rel="noopener noreferrer">doi:10.2478/popets-2022-0039</a>. Decrypt exhibit: The unified model separates byte shape, access traces and coercion evidence instead of treating deniability as one unqualified property. Challenge: It compares the models used to judge deniable storage. This game checks only the bytes of one container, which is much less than deniable storage.</li>
+      <li><strong>Encrypt exhibit, Challenge.</strong> A. Biryukov, D. Dinu, D. Khovratovich and S. Josefsson, “Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications,” RFC 9106, 2021. <a href="https://doi.org/10.17487/rfc9106" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc9106</a>. Encrypt exhibit: The input and recommended-profile sections explain the password-derivation parameters exposed by this exhibit. Challenge: The sections on its inputs and on choosing parameters explain the Argon2id work that every game runs to build a container.</li>
+      <li><strong>Encrypt exhibit, Challenge.</strong> Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. <a href="https://doi.org/10.17487/rfc8439" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc8439</a>. Encrypt exhibit: The block-function, AEAD nonce-rule and vector sections define the authenticated cipher used for each slot. Challenge: The section on the AEAD construction shows what the tag protects: the encrypted slot, not the extra length byte outside the container.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kdf-arena/">KDF Arena</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-phantom-vault/">Phantom Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/">Corrupted Oracle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-iron-letter/">Iron Letter</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+      <footer class="scripture-footer">
+        <p id="self-test-status" class="text-xs text-vault-text-muted" aria-live="polite"></p>
+        <p class="footer-links text-xs text-vault-text-muted">
           Shadow Vault — Deniable Encryption Demo &nbsp;|&nbsp;
           <a href="https://github.com/systemslibrarian/crypto-lab-shadow-vault" class="hover:text-vault-text transition-colors">Source</a>
         </p>
-        <p class="text-xs text-vault-text-muted">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/" class="hover:text-vault-text transition-colors">chacha20-stream</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-kdf-arena/" class="hover:text-vault-text transition-colors">kdf-arena</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-phantom-vault/" class="hover:text-vault-text transition-colors">phantom-vault</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/" class="hover:text-vault-text transition-colors">corrupted-oracle</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-iron-letter/" class="hover:text-vault-text transition-colors">iron-letter</a>
-        </p>
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
     </div>
 

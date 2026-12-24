@@ -21,7 +21,6 @@ import { initEncrypt } from './ui/encrypt.js';
 import { initDecrypt } from './ui/decrypt.js';
 import { initParams } from './ui/params.js';
 import { mountShadowChallenge } from './student-challenge.js';
-import { readingSectionMarkup } from './reading.js';
 
 // --- Theme toggle ---
 function initThemeToggle(): void {
@@ -165,8 +164,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
   const challengePanel = document.getElementById('panel-challenge');
   if (challengePanel) mountShadowChallenge(challengePanel);
-  const reading = document.getElementById('lecture-reading');
-  if (reading) reading.innerHTML = readingSectionMarkup();
   initTabs();
   initParams();
   initEncrypt();
