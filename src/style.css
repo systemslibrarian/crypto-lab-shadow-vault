@@ -276,7 +276,7 @@ footer a {
   background: var(--surface);
 }
 #further-reading h2,
-.related-demos h2 { margin: 0 0 .5rem; font-family: var(--font-display, Georgia, serif); font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
+.related-demos h2 { margin: 0 0 .5rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
 #further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
 #further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; list-style: disc; }
 #further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
