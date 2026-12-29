@@ -136,7 +136,7 @@ behavior or reproducible source-to-WASM provenance.
 
 - [ ] **Content Security Policy restricts all sources**
   - `default-src 'none'`; explicit allowlist for `script-src`, `worker-src`, `style-src`, `font-src`, `img-src`, `connect-src`
-  - The sandboxed Python runner uses an inline iframe bootstrap plus blob script/worker URLs; `frame-src` remains `'self'`, and `unsafe-eval` is not permitted
+  - `script-src` names each inline script by its SHA-256 hash: the page's two and the bootstrap in the sandboxed Python runner's iframe. The runner also uses blob script/worker URLs. `frame-src` remains `'self'`, and scripts get neither `unsafe-inline` nor `unsafe-eval`
   - `style-src` and `font-src` are `'self'` only — no external origins (fonts are self-hosted)
   - `form-action 'none'`; `frame-ancestors 'none'`
   - File: [index.html](index.html) `<meta http-equiv="Content-Security-Policy">`
@@ -175,7 +175,7 @@ behavior or reproducible source-to-WASM provenance.
 - [ ] **TypeScript strict mode enforced**
   - `npx tsc --noEmit` in CI
 
-- [ ] **No `eval()`, no dynamic script loading, no inline scripts**
+- [ ] **No `eval()`, no remote script loading, no inline script that the policy does not name by hash**
   - CSP blocks these; code does not use them
 
 - [ ] **WASM built from source in CI**

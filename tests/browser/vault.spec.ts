@@ -225,7 +225,8 @@ test.describe('Security Cleanup', () => {
     });
 
     expect(csp).toContain("default-src 'none'");
-    expect(csp).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:");
+    // src/csp.test.ts recomputes the three script hashes.
+    expect(csp).toMatch(/script-src 'self'( 'sha256-[A-Za-z0-9+/]{43}='){3} 'wasm-unsafe-eval' blob:;/);
     expect(csp).toContain("worker-src 'self' blob:");
     expect(csp).toContain("frame-src 'self'");
     // style-src needs 'unsafe-inline' for Tailwind/Vite runtime style injection
